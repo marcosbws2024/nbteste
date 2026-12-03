@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Configurador Serial BWS NB2 — 115200 8N2</title>
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -23,34 +21,19 @@
     }
   </script>
   <style>
-    /* Estilização customizada discreta para barras de rolagem e transições */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Toast / Notificação Flutuante (substitui alert()) -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
 
-  <!-- Cabeçalho Principal -->
   <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-lg">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        
-        <!-- Identificação do Dispositivo e Status -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0">
@@ -69,16 +52,13 @@
             </div>
           </div>
 
-          <!-- Indicador de status compacto no mobile -->
           <div id="statusBadgeMobile" class="lg:hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
             <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="statusTextMobile">Modo Simulação</span>
           </div>
         </div>
 
-        <!-- Barra de Parâmetros Seriais e Conexão -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Baud Rate -->
           <div class="flex flex-col">
             <label for="baudRate" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold px-1">Baud Rate</label>
             <select id="baudRate" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs sm:text-sm rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-mono">
@@ -90,7 +70,6 @@
             </select>
           </div>
 
-          <!-- Data Bits -->
           <div class="flex flex-col">
             <label for="dataBits" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold px-1">Data</label>
             <select id="dataBits" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs sm:text-sm rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-mono">
@@ -99,7 +78,6 @@
             </select>
           </div>
 
-          <!-- Stop Bits (2 por padrão conforme manual NB2) -->
           <div class="flex flex-col">
             <label for="stopBits" class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold px-1">Stop Bits</label>
             <select id="stopBits" class="bg-slate-800 border border-emerald-500/50 text-emerald-300 text-xs sm:text-sm rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-400 font-mono font-semibold">
@@ -108,7 +86,6 @@
             </select>
           </div>
 
-          <!-- Paridade -->
           <div class="flex flex-col">
             <label for="parity" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold px-1">Paridade</label>
             <select id="parity" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs sm:text-sm rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-mono">
@@ -118,13 +95,11 @@
             </select>
           </div>
 
-          <!-- Checkbox AddCrLf -->
           <label class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 rounded-lg px-3 py-2 cursor-pointer select-none mt-3.5 sm:mt-4">
             <input type="checkbox" id="addCrLf" checked class="w-4 h-4 rounded text-blue-600 bg-slate-900 border-slate-600 focus:ring-blue-500">
             <span class="text-xs font-mono font-medium text-slate-200">AddCrLf</span>
           </label>
 
-          <!-- Botão Conectar / Desconectar Porta COM -->
           <button id="btnConnect" type="button" class="mt-3.5 sm:mt-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -132,7 +107,6 @@
             <span id="btnConnectText">Conectar COM</span>
           </button>
 
-          <!-- Badge Desktop -->
           <div id="statusBadgeDesktop" class="hidden lg:flex items-center gap-1.5 px-3 py-2 mt-4 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
             <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="statusTextDesktop">Simulação / Mobile</span>
@@ -140,7 +114,6 @@
         </div>
       </div>
 
-      <!-- Aviso de compatibilidade Web Serial (exibido automaticamente se navegador não suportar) -->
       <div id="serialBanner" class="hidden mt-2.5 px-3 py-2 rounded-lg bg-amber-950/60 border border-amber-700/50 text-amber-200 text-xs flex items-center justify-between gap-2">
         <span>
           <strong>Modo Mobile / Sem Web Serial:</strong> Este navegador não expõe portas USB-Serial diretamente (ex.: iOS Safari ou visualização em iframe). Você pode editar parâmetros, simular envios e usar o botão <strong>Copiar</strong> para colar no aplicativo serial OTG do celular.
@@ -150,16 +123,11 @@
     </div>
   </header>
 
-  <!-- Conteúdo Principal: Lista de Comandos + Terminal RX/TX -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-    
-    <!-- Coluna Esquerda (7 cols no desktop): Ferramentas CSV, Busca e Cards/Tabela de Comandos -->
+
     <section class="lg:col-span-7 flex flex-col gap-3">
-      
-      <!-- Barra de Busca, Filtros e Ações CSV -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-3">
         <div class="flex flex-col sm:flex-row gap-2">
-          <!-- Campo de Busca -->
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
@@ -168,7 +136,6 @@
               class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500" />
           </div>
 
-          <!-- Filtro por Tipo de Ação -->
           <select id="filterAction" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
             <option value="ALL">Todas as Ações</option>
             <option value="Definir">Definir (Escrita)</option>
@@ -177,10 +144,8 @@
           </select>
         </div>
 
-        <!-- Botões CSV e Novo Comando -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Importar CSV -->
             <label class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer transition">
               <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -189,7 +154,6 @@
               <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden" />
             </label>
 
-            <!-- Exportar CSV -->
             <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer transition">
               <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -197,19 +161,16 @@
               <span>Exportar CSV</span>
             </button>
 
-            <!-- Adicionar Comando -->
             <button id="btnToggleNewCmd" type="button" class="inline-flex items-center gap-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 text-xs font-medium px-3 py-2 rounded-lg border border-blue-500/30 cursor-pointer transition">
               <span>+ Comando</span>
             </button>
           </div>
 
-          <!-- Restaurar Padrão BWS NB2 -->
           <button id="btnResetDefault" type="button" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1.5 rounded transition cursor-pointer">
             Restaurar Padrão NB2
           </button>
         </div>
 
-        <!-- Formulário Colapsável para Novo Comando -->
         <form id="newCmdForm" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800">
           <input type="text" id="newItem" placeholder="Item (ex: Velocidade)" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100" />
           <select id="newAction" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100">
@@ -226,24 +187,21 @@
         </form>
       </div>
 
-      <!-- Contador de comandos exibidos -->
       <div class="flex items-center justify-between px-1 text-xs text-slate-400">
         <span id="commandCount">Carregando comandos...</span>
         <span>Toque no campo para editar o valor antes de enviar</span>
       </div>
 
-      <!-- Lista Responsiva de Comandos (Cards mobile-first / Linhas compactas no desktop) -->
       <div id="commandsContainer" class="flex flex-col gap-2.5 pb-4"></div>
-
     </section>
 
-    <!-- Coluna Direita (5 cols no desktop): Terminal Serial RX/TX e Legendas Técnicas -->
-    <aside class="lg:col-span-5 flex flex-col gap-4">
-      
-      <!-- Painel do Console Serial -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden lg:sticky lg:top-24">
-        
-        <!-- Cabeçalho do Console -->
+    <!-- ⬇️⬇️ AQUI ESTÁ A CORREÇÃO ⬇️⬇️ -->
+    <!-- Sticky agora está no ASIDE inteiro, não no terminal -->
+    <aside class="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+
+      <!-- Terminal (sem sticky próprio) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden shrink-0">
+
         <div class="px-3.5 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -251,26 +209,22 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <!-- Toggle HEX Show -->
             <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none bg-slate-800 px-2 py-1 rounded-md border border-slate-700">
               <input type="checkbox" id="hexView" class="rounded text-blue-500 bg-slate-950 border-slate-600">
               <span class="font-mono">HEX</span>
             </label>
 
-            <!-- Limpar Console -->
             <button id="btnClearLog" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700 transition cursor-pointer">
               Limpar
             </button>
           </div>
         </div>
 
-        <!-- Área de Log (TX / RX) -->
         <div id="serialConsole" class="bg-slate-950 p-3 font-mono text-xs h-72 sm:h-80 lg:h-[420px] overflow-y-auto flex flex-col gap-1.5 leading-relaxed">
           <div class="text-slate-500">[Sistema] Configurador BWS NB2 pronto (115200 baud, 8 data bits, 2 stop bits, Parity None, AddCrLf).</div>
           <div class="text-slate-500">[Sistema] Clique em "Conectar COM" para abrir a porta serial ou clique em qualquer comando para testar/copiar.</div>
         </div>
 
-        <!-- Envio Manual Customizado -->
         <form id="manualSendForm" class="p-2.5 bg-slate-900 border-t border-slate-800 flex gap-2">
           <input id="manualInput" type="text" placeholder="Comando manual (ex: RINS, RF, RC)..."
             class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500" />
@@ -280,8 +234,8 @@
         </form>
       </div>
 
-      <!-- Cartão de Referência Rápida das Tabelas RF e RC (Extraído das páginas 3 e 4 do PDF) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 flex flex-col gap-3">
+      <!-- Card de Decodificação (agora fica fixo junto com o terminal) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 flex flex-col gap-3 shrink-0">
         <h3 class="font-semibold text-white flex items-center gap-2">
           <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -320,10 +274,6 @@
   </main>
 
   <script>
-    /**
-     * Lista completa de comandos extraídos do documento PDF "Comandos disponíveis SSCOM" (BWS NB2)
-     * Estrutura: { id, item, action, command, description, placeholder, options }
-     */
     const DEFAULT_COMMANDS = [
       { id: 1, item: 'Debug', action: 'Ação', command: 'DN', description: 'Ligar Debug na saída serial.' },
       { id: 2, item: 'Debug', action: 'Ação', command: 'DF', description: 'Desligar Debug na saída serial.' },
@@ -394,14 +344,12 @@
 
     const STORAGE_KEY = 'bws_nb2_commands_v1';
 
-    // Estado global da aplicação
     let commands = loadCommands();
     let serialPort = null;
     let serialReader = null;
     let serialWriter = null;
     let isConnected = false;
 
-    // Referências DOM
     const commandsContainer = document.getElementById('commandsContainer');
     const commandCount = document.getElementById('commandCount');
     const searchInput = document.getElementById('searchInput');
@@ -412,7 +360,6 @@
     const btnConnect = document.getElementById('btnConnect');
     const btnConnectText = document.getElementById('btnConnectText');
 
-    // Carrega comandos do localStorage ou usa padrão NB2
     function loadCommands() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -434,7 +381,6 @@
       }
     }
 
-    // Notificação Toast discreta (sem alert())
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const colors = {
@@ -452,14 +398,12 @@
       }, 3000);
     }
 
-    // Formata bytes ou string para HEX legível
     function toHexString(uint8Array) {
       return Array.from(uint8Array)
         .map(b => b.toString(16).padStart(2, '0').toUpperCase())
         .join(' ');
     }
 
-    // Registra linha no terminal TX / RX
     function appendLog(direction, text, rawBytes = null) {
       const now = new Date();
       const ts = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
@@ -491,7 +435,6 @@
         .replace(/>/g, '&gt;');
     }
 
-    // Copia texto para área de transferência (compatível com iFrame e Mobile)
     function copyToClipboard(text) {
       const tempInput = document.createElement('textarea');
       tempInput.value = text;
@@ -508,7 +451,6 @@
       document.body.removeChild(tempInput);
     }
 
-    // Envia comando pela porta serial (ou registra em modo simulação)
     async function sendCommand(rawCommand) {
       const cleanCmd = String(rawCommand || '').trim();
       if (!cleanCmd) {
@@ -535,7 +477,6 @@
       }
     }
 
-    // Atualiza estado visual de conexão
     function updateConnectionUI(connected) {
       isConnected = connected;
       const mobileBadge = document.getElementById('statusBadgeMobile');
@@ -566,7 +507,6 @@
       }
     }
 
-    // Conectar / Desconectar via Web Serial API
     async function toggleSerialConnection() {
       if (isConnected) {
         await disconnectSerial();
@@ -586,13 +526,7 @@
         const parity = document.getElementById('parity').value || 'none';
 
         serialPort = await navigator.serial.requestPort();
-        await serialPort.open({
-          baudRate,
-          dataBits,
-          stopBits,
-          parity,
-          flowControl: 'none'
-        });
+        await serialPort.open({ baudRate, dataBits, stopBits, parity, flowControl: 'none' });
 
         serialWriter = serialPort.writable.getWriter();
         updateConnectionUI(true);
@@ -608,7 +542,6 @@
       }
     }
 
-    // Loop contínuo de leitura RX
     async function readSerialLoop() {
       const decoder = new TextDecoder();
       while (serialPort && serialPort.readable && isConnected) {
@@ -638,17 +571,9 @@
     async function disconnectSerial() {
       isConnected = false;
       try {
-        if (serialReader) {
-          await serialReader.cancel();
-        }
-        if (serialWriter) {
-          serialWriter.releaseLock();
-          serialWriter = null;
-        }
-        if (serialPort) {
-          await serialPort.close();
-          serialPort = null;
-        }
+        if (serialReader) await serialReader.cancel();
+        if (serialWriter) { serialWriter.releaseLock(); serialWriter = null; }
+        if (serialPort) { await serialPort.close(); serialPort = null; }
       } catch (err) {
         console.error('Erro ao fechar porta:', err);
       }
@@ -657,7 +582,6 @@
       showToast('Porta serial desconectada.', 'info');
     }
 
-    // Renderiza a lista filtrada de comandos
     function renderCommands() {
       const query = searchInput.value.trim().toLowerCase();
       const actionFilter = filterAction.value;
@@ -695,7 +619,6 @@
         const card = document.createElement('div');
         card.className = 'bg-slate-900 hover:bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-xl p-3 transition flex flex-col gap-2.5';
 
-        // Presets rápidos (ex: WFSM=0/1/2 ou WFFMV=0/1)
         let presetsHtml = '';
         if (Array.isArray(cmd.presets) && cmd.presets.length > 0) {
           presetsHtml = `
@@ -729,7 +652,7 @@
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="text" value="${escapeHtml(cmd.command)}" aria-label="Comando ${escapeHtml(cmd.item)}"
               class="cmd-input flex-1 bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-emerald-300 focus:outline-none" />
-            
+
             <div class="flex items-center gap-2">
               <button type="button" class="copy-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -750,13 +673,11 @@
 
         const inputEl = card.querySelector('.cmd-input');
 
-        // Atualiza comando editado pelo usuário e persiste
         inputEl.addEventListener('input', () => {
           cmd.command = inputEl.value;
           saveCommands();
         });
 
-        // Presets (ex.: WFSM=0/1/2)
         card.querySelectorAll('.preset-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             inputEl.value = btn.dataset.preset;
@@ -765,18 +686,15 @@
           });
         });
 
-        // Botão Copiar
         card.querySelector('.copy-btn').addEventListener('click', () => {
           const textToCopy = inputEl.value.trim() + (addCrLfCheckbox.checked ? '\r\n' : '');
           copyToClipboard(textToCopy);
         });
 
-        // Botão Enviar
         card.querySelector('.send-btn').addEventListener('click', () => {
           sendCommand(inputEl.value);
         });
 
-        // Botão Excluir
         card.querySelector('.delete-btn').addEventListener('click', () => {
           commands = commands.filter(item => item.id !== cmd.id);
           saveCommands();
@@ -788,12 +706,10 @@
       });
     }
 
-    // Parser CSV robusto (suporta ',' e ';' além de campos entre aspas)
     function parseCsvText(csvText) {
       const lines = csvText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
       if (lines.length === 0) return [];
 
-      // Detecta delimitador predominante na primeira linha
       const firstLine = lines[0];
       const delimiter = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
 
@@ -847,14 +763,12 @@
           command = idxCmd >= 0 ? cols[idxCmd] : (cols[1] || '');
           description = idxDesc >= 0 ? cols[idxDesc] : '';
         } else {
-          // Ordem padrão: ITEM, AÇÃO, COMANDO, DESCRIÇÃO
           item = cols[0] || 'Comando CSV';
           action = cols[1] || 'Definir';
           command = cols[2] || cols[1] || '';
           description = cols[3] || '';
         }
 
-        // Normaliza rótulo da ação
         const actLow = action.toLowerCase();
         if (actLow.includes('consult') || actLow.includes('ler')) action = 'Consultar';
         else if (actLow.includes('aç') || actLow.includes('ac') || actLow.includes('habilit') || actLow.includes('ativ')) action = 'Ação';
@@ -873,7 +787,6 @@
       return imported;
     }
 
-    // Exportar comandos atuais para CSV (ponto e vírgula para abrir direto no Excel PT-BR)
     function exportCommandsToCsv() {
       const escapeCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
       const header = ['ITEM', 'ACAO', 'COMANDO', 'DESCRICAO'].join(';');
@@ -897,7 +810,6 @@
       showToast('Arquivo comandos_bws_nb2.csv exportado!', 'success');
     }
 
-    // Eventos da interface
     btnConnect.addEventListener('click', toggleSerialConnection);
     searchInput.addEventListener('input', renderCommands);
     filterAction.addEventListener('change', renderCommands);
@@ -942,7 +854,6 @@
       showToast('Tabela padrão BWS NB2 restaurada!', 'success');
     });
 
-    // Formulário de adicionar comando manual na lista
     const newCmdForm = document.getElementById('newCmdForm');
     document.getElementById('btnToggleNewCmd').addEventListener('click', () => {
       newCmdForm.classList.toggle('hidden');
@@ -959,13 +870,7 @@
 
       if (!item || !command) return;
 
-      commands.unshift({
-        id: Date.now(),
-        item,
-        action,
-        command,
-        description
-      });
+      commands.unshift({ id: Date.now(), item, action, command, description });
       saveCommands();
       renderCommands();
       newCmdForm.reset();
@@ -973,7 +878,6 @@
       showToast(`Comando "${item}" adicionado!`, 'success');
     });
 
-    // Inicialização ao carregar a página
     window.addEventListener('DOMContentLoaded', () => {
       if (!('serial' in navigator)) {
         document.getElementById('serialBanner').classList.remove('hidden');
