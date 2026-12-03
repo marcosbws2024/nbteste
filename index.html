@@ -313,23 +313,26 @@
       { id: 25, item: 'Odômetro', action: 'Consultar', command: 'RODM', description: 'Consultar odômetro atual.' },
       { id: 26, item: 'Curva (Ângulo/Proa)', action: 'Definir', command: 'WFA=45', description: 'Definir ângulo de report em curva (Exemplo: WFA=45).' },
       { id: 27, item: 'Curva (Ângulo/Proa)', action: 'Consultar', command: 'RFA', description: 'Consultar ângulo configurado.' },
-      { id: 28, item: 'Modo de bloqueio', action: 'Definir', command: 'WOUT=0,0,0', description: 'Bloqueio Instantâneo.' },
-      { id: 29, item: 'Modo de bloqueio', action: 'Definir', command: 'WOUT=0,0,8', description: 'Bloqueio Invertido.' },
-      { id: 30, item: 'Modo de bloqueio', action: 'Consultar', command: 'ROUT', description: 'Consultar modo de bloqueio atual.' },
-      { id: 31, item: 'Saída', action: 'Ação', command: 'BLON', description: 'Ativar saída de bloqueio.' },
-      { id: 32, item: 'Saída', action: 'Ação', command: 'BLOFF', description: 'Desativar saída de bloqueio.' },
-      { id: 33, item: 'Consultar tempos', action: 'Consultar', command: 'RC', description: 'RC=A,B,C,D (A: Chave ligada, B: Evento, C: Wake chave desligada, D: Keep alive).' },
-      { id: 34, item: 'Velocidade limite', action: 'Definir', command: 'WFV=110', description: 'Definir velocidade limite em km/h (máx. 255).' },
-      { id: 35, item: 'Velocidade limite', action: 'Consultar', command: 'RFV', description: 'Consultar velocidade limite.' },
-      { id: 36, item: 'Reiniciar dispositivo', action: 'Ação', command: 'CRTT', description: 'Reinicia os módulos do dispositivo.' },
-      { id: 37, item: 'Versão de FW', action: 'Consultar', command: 'RFW', description: 'Consulta versão de firmware do dispositivo.' },
-      { id: 38, item: 'Ler tabela de função', action: 'Consultar', command: 'RF', description: 'Retorna QF=A,B,C,D,E,F,G,H,I,7200 (Ângulo, Vel, Sensibilidade, Accell, ECO, LED).' },
-      { id: 39, item: 'IMEI', action: 'Consultar', command: 'RIMEI', description: 'Consulta o IMEI do módulo celular do dispositivo.' },
-      { id: 40, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'Consultar ICCID do SIM Card inserido.' },
-      { id: 41, item: 'Tempo para sleep', action: 'Definir', command: 'WCS=60', description: 'Define tempo para iniciar sleep (segundos, padrão = 60).' },
-      { id: 42, item: 'Tempo para sleep', action: 'Consultar', command: 'RCS', description: 'Consulta o tempo para iniciar sleep.' },
+      
+      { id: 28, item: 'Modo de bloqueio', action: 'Definir', command: 'WOUT=0,0,1', description: 'Bloqueio Progressivo.' },
+
+      { id: 29, item: 'Modo de bloqueio', action: 'Definir', command: 'WOUT=0,0,0', description: 'Bloqueio Instantâneo.' },
+      { id: 30, item: 'Modo de bloqueio', action: 'Definir', command: 'WOUT=0,0,8', description: 'Bloqueio Invertido.' },
+      { id: 31, item: 'Modo de bloqueio', action: 'Consultar', command: 'ROUT', description: 'Consultar modo de bloqueio atual.' },
+      { id: 32, item: 'Saída', action: 'Ação', command: 'BLON', description: 'Ativar saída de bloqueio.' },
+      { id: 33, item: 'Saída', action: 'Ação', command: 'BLOFF', description: 'Desativar saída de bloqueio.' },
+      { id: 34, item: 'Consultar tempos', action: 'Consultar', command: 'RC', description: 'RC=A,B,C,D (A: Chave ligada, B: Evento, C: Wake chave desligada, D: Keep alive).' },
+      { id: 35, item: 'Velocidade limite', action: 'Definir', command: 'WFV=110', description: 'Definir velocidade limite em km/h (máx. 255).' },
+      { id: 36, item: 'Velocidade limite', action: 'Consultar', command: 'RFV', description: 'Consultar velocidade limite.' },
+      { id: 37, item: 'Reiniciar dispositivo', action: 'Ação', command: 'CRTT', description: 'Reinicia os módulos do dispositivo.' },
+      { id: 38, item: 'Versão de FW', action: 'Consultar', command: 'RFW', description: 'Consulta versão de firmware do dispositivo.' },
+      { id: 39, item: 'Ler tabela de função', action: 'Consultar', command: 'RF', description: 'Retorna QF=A,B,C,D,E,F,G,H,I,7200 (Ângulo, Vel, Sensibilidade, Accell, ECO, LED).' },
+      { id: 40, item: 'IMEI', action: 'Consultar', command: 'RIMEI', description: 'Consulta o IMEI do módulo celular do dispositivo.' },
+      { id: 41, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'Consultar ICCID do SIM Card inserido.' },
+      { id: 42, item: 'Tempo para sleep', action: 'Definir', command: 'WCS=60', description: 'Define tempo para iniciar sleep (segundos, padrão = 60).' },
+      { id: 43, item: 'Tempo para sleep', action: 'Consultar', command: 'RCS', description: 'Consulta o tempo para iniciar sleep.' },
       {
-        id: 43,
+        id: 44,
         item: 'Movimento indevido',
         action: 'Definir',
         command: 'WFFMV=0',
@@ -339,7 +342,7 @@
           { label: '1 - Desabilita', value: 'WFFMV=1' }
         ]
       },
-      { id: 44, item: 'Movimento indevido', action: 'Consultar', command: 'RFFMV', description: 'Consulta status de movimento indevido.' }
+      { id: 45, item: 'Movimento indevido', action: 'Consultar', command: 'RFFMV', description: 'Consulta status de movimento indevido.' }
     ];
 
     const STORAGE_KEY = 'bws_nb2_commands_v1';
