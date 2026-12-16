@@ -3,21 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Configurador Serial BWS NB2 — 115200 8N2</title>
+  <title>Configurador Serial BWS — Multi-dispositivo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script>
     tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] } } }
     }
   </script>
   <style>
@@ -25,6 +20,8 @@
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .tab-active { background: #1e293b; color: #fff; border-color: #3b82f6; }
+    .tab-inactive { background: #0f172a; color: #94a3b8; border-color: #1e293b; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
@@ -34,27 +31,23 @@
   <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-lg">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Configurador BWS NB2</h1>
-                <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  115200 • 8N2
-                </span>
-              </div>
-              <p class="text-xs text-slate-400">Protocolo Serial SSCOM • Stop Bits: 2 • AddCrLf ativo</p>
-            </div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
           </div>
-
-          <div id="statusBadgeMobile" class="lg:hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="statusTextMobile">Modo Simulação</span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Configurador BWS</h1>
+              <span id="modelBadge" class="px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                115200 • 8N2
+              </span>
+              <span id="deviceCountBadge" class="px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                0 dispositivos
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Multi-dispositivo • Web Serial • AddCrLf ativo</p>
           </div>
         </div>
 
@@ -69,7 +62,6 @@
               <option value="115200" selected>115200</option>
             </select>
           </div>
-
           <div class="flex flex-col">
             <label for="dataBits" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold px-1">Data</label>
             <select id="dataBits" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs sm:text-sm rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-mono">
@@ -77,7 +69,6 @@
               <option value="7">7</option>
             </select>
           </div>
-
           <div class="flex flex-col">
             <label for="stopBits" class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold px-1">Stop Bits</label>
             <select id="stopBits" class="bg-slate-800 border border-emerald-500/50 text-emerald-300 text-xs sm:text-sm rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-400 font-mono font-semibold">
@@ -85,7 +76,6 @@
               <option value="1">1</option>
             </select>
           </div>
-
           <div class="flex flex-col">
             <label for="parity" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold px-1">Paridade</label>
             <select id="parity" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs sm:text-sm rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-mono">
@@ -94,30 +84,28 @@
               <option value="odd">Odd</option>
             </select>
           </div>
-
           <label class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 rounded-lg px-3 py-2 cursor-pointer select-none mt-3.5 sm:mt-4">
             <input type="checkbox" id="addCrLf" checked class="w-4 h-4 rounded text-blue-600 bg-slate-900 border-slate-600 focus:ring-blue-500">
             <span class="text-xs font-mono font-medium text-slate-200">AddCrLf</span>
           </label>
-
-          <button id="btnConnect" type="button" class="mt-3.5 sm:mt-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition cursor-pointer">
+          <button id="btnAddDevice" type="button" class="mt-3.5 sm:mt-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            <span id="btnConnectText">Conectar COM</span>
+            <span>Adicionar</span>
           </button>
-
-          <div id="statusBadgeDesktop" class="hidden lg:flex items-center gap-1.5 px-3 py-2 mt-4 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="statusTextDesktop">Simulação / Mobile</span>
-          </div>
+          <button id="btnReconnectAll" type="button" title="Tenta reabrir todas as portas já autorizadas"
+            class="mt-3.5 sm:mt-4 flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition cursor-pointer border border-slate-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reconectar</span>
+          </button>
         </div>
       </div>
 
       <div id="serialBanner" class="hidden mt-2.5 px-3 py-2 rounded-lg bg-amber-950/60 border border-amber-700/50 text-amber-200 text-xs flex items-center justify-between gap-2">
-        <span>
-          <strong>Modo Mobile / Sem Web Serial:</strong> Este navegador não expõe portas USB-Serial diretamente (ex.: iOS Safari ou visualização em iframe). Você pode editar parâmetros, simular envios e usar o botão <strong>Copiar</strong> para colar no aplicativo serial OTG do celular.
-        </span>
+        <span><strong>Web Serial indisponível.</strong> Use Chrome/Edge no desktop.</span>
         <button type="button" onclick="document.getElementById('serialBanner').classList.add('hidden')" class="text-amber-300 hover:text-white px-2 py-1 rounded">✕</button>
       </div>
     </div>
@@ -125,126 +113,155 @@
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-    <section class="lg:col-span-7 flex flex-col gap-3">
+    <section class="lg:col-span-6 flex flex-col gap-3">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-3">
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
             </svg>
-            <input id="searchInput" type="text" placeholder="Buscar item, comando (ex: WIP1, WCN, RF) ou descrição..."
+            <input id="searchInput" type="text" placeholder="Buscar item, comando ou descrição..."
               class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500" />
           </div>
-
           <select id="filterAction" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
             <option value="ALL">Todas as Ações</option>
-            <option value="Definir">Definir (Escrita)</option>
-            <option value="Consultar">Consultar (Leitura)</option>
-            <option value="Ação">Ação / Controle</option>
+            <option value="Definir">Definir</option>
+            <option value="Consultar">Consultar</option>
+            <option value="Ação">Ação</option>
           </select>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
           <div class="flex flex-wrap items-center gap-2">
             <label class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer transition">
-              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
               <span>Importar CSV</span>
               <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden" />
             </label>
-
             <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer transition">
-              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
               <span>Exportar CSV</span>
             </button>
-
             <button id="btnToggleNewCmd" type="button" class="inline-flex items-center gap-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 text-xs font-medium px-3 py-2 rounded-lg border border-blue-500/30 cursor-pointer transition">
               <span>+ Comando</span>
             </button>
           </div>
 
-          <button id="btnResetDefault" type="button" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1.5 rounded transition cursor-pointer">
-            Restaurar Padrão NB2
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <label for="modelSelect" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold px-1">Modelo</label>
+              <select id="modelSelect"
+                class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg px-3 py-1.5 focus:outline-none focus:border-blue-500 cursor-pointer transition">
+                <option value="">Restaurar padrão...</option>
+                <option value="nb2">BWS NB2 (8N2)</option>
+                <option value="4g">BWS 4G (8N1)</option>
+                <option value="2g">BWS 2G (8N1)</option>
+                <option value="Long">Long Life(8N1)</option>
+                <option value="e3+4g">E3+4G(8N1)</option>
+                <option value="Personal">Personal(8N1)</option>
+              </select>
+            </div>
+            <button id="btnClearAll" type="button" class="text-xs font-medium text-rose-300 hover:text-white bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/30 px-3 py-1.5 rounded-lg transition cursor-pointer">🗑 Apagar Todos</button>
+          </div>
         </div>
 
         <form id="newCmdForm" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800">
-          <input type="text" id="newItem" placeholder="Item (ex: Velocidade)" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100" />
+          <input type="text" id="newItem" placeholder="Item" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100" />
           <select id="newAction" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100">
             <option value="Definir">Definir</option>
             <option value="Consultar">Consultar</option>
             <option value="Ação">Ação</option>
           </select>
-          <input type="text" id="newCommand" placeholder="Comando (ex: WFV=110)" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100" />
-          <input type="text" id="newDesc" placeholder="Descrição do comando" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100" />
+          <input type="text" id="newCommand" placeholder="Comando" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100" />
+          <input type="text" id="newDesc" placeholder="Descrição" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100" />
           <div class="sm:col-span-2 flex justify-end gap-2">
             <button type="button" id="btnCancelNewCmd" class="px-3 py-1.5 text-xs rounded-lg bg-slate-800 text-slate-300">Cancelar</button>
-            <button type="submit" class="px-3 py-1.5 text-xs rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Salvar Comando</button>
+            <button type="submit" class="px-3 py-1.5 text-xs rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Salvar</button>
           </div>
         </form>
       </div>
 
       <div class="flex items-center justify-between px-1 text-xs text-slate-400">
-        <span id="commandCount">Carregando comandos...</span>
-        <span>Toque no campo para editar o valor antes de enviar</span>
+        <span id="commandCount">Carregando...</span>
+        <span>Edite o valor antes de enviar</span>
       </div>
 
       <div id="commandsContainer" class="flex flex-col gap-2.5 pb-4"></div>
     </section>
 
-    <!-- ⬇️⬇️ AQUI ESTÁ A CORREÇÃO ⬇️⬇️ -->
-    <!-- Sticky agora está no ASIDE inteiro, não no terminal -->
-    <aside class="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+    <aside class="lg:col-span-6 flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
 
-      <!-- Terminal (sem sticky próprio) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs sm:text-sm font-semibold text-white">Dispositivos Conectados</h2>
+          <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input type="checkbox" id="broadcastMode" class="rounded text-blue-500 bg-slate-950 border-slate-600">
+            <span class="font-mono">Broadcast (enviar para todos)</span>
+          </label>
+        </div>
+        <div id="deviceList" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto">
+          <div class="text-xs text-slate-500 text-center py-3">Nenhum dispositivo conectado. Clique em "Adicionar Dispositivo".</div>
+        </div>
+      </div>
+
       <div class="bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden shrink-0">
-
         <div class="px-3.5 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <h2 class="text-xs sm:text-sm font-semibold text-white">Terminal Serial (TX / RX)</h2>
+            <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <h2 class="text-xs sm:text-sm font-semibold text-white">Terminal Serial</h2>
           </div>
-
           <div class="flex items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none bg-slate-800 px-2 py-1 rounded-md border border-slate-700">
               <input type="checkbox" id="hexView" class="rounded text-blue-500 bg-slate-950 border-slate-600">
               <span class="font-mono">HEX</span>
             </label>
-
-            <button id="btnClearLog" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700 transition cursor-pointer">
-              Limpar
+            <button id="btnPauseLog" type="button"
+              class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700 transition cursor-pointer">
+              ⏸ Pausar
             </button>
+            <button id="btnClearLog" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700 transition cursor-pointer">Limpar</button>
+          
+            <button id="btnExportConfigCsv" type="button"
+             class="text-xs bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 px-2.5 py-1 rounded-md border border-cyan-500/30 transition cursor-pointer">
+             ⬇ CSV Config
+            </button>
+
+            <button id="btnExportZip" type="button"
+            class="text-xs bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 px-2.5 py-1 rounded-md border border-purple-500/30 transition cursor-pointer">
+             ⬇ ZIP (todos)
+</button>
+
           </div>
         </div>
 
-        <div id="serialConsole" class="bg-slate-950 p-3 font-mono text-xs h-72 sm:h-80 lg:h-[420px] overflow-y-auto flex flex-col gap-1.5 leading-relaxed">
-          <div class="text-slate-500">[Sistema] Configurador BWS NB2 pronto (115200 baud, 8 data bits, 2 stop bits, Parity None, AddCrLf).</div>
-          <div class="text-slate-500">[Sistema] Clique em "Conectar COM" para abrir a porta serial ou clique em qualquer comando para testar/copiar.</div>
+        <div id="terminalTabs" class="flex items-center gap-1 px-2 pt-2 bg-slate-950 border-b border-slate-800 overflow-x-auto">
+          <button data-tab="all" class="tab-btn tab-active text-[11px] font-mono px-3 py-1.5 rounded-t-md border border-b-0 cursor-pointer transition">Todos</button>
+        </div>
+
+        <div id="pauseBanner" class="hidden px-3 py-1.5 bg-amber-950/70 border-b border-amber-700/50 text-amber-200 text-[11px] font-mono flex items-center justify-between gap-2">
+          <span>⏸ <strong>Terminal pausado.</strong> <span id="pausePendingCount">0</span> linha(s) nova(s) no buffer.</span>
+          <button id="btnResumeFromBanner" type="button" class="text-amber-300 hover:text-white px-2 py-0.5 rounded bg-amber-900/40 border border-amber-700/50 cursor-pointer">▶ Retomar</button>
+        </div>
+
+        <div id="serialConsole" class="bg-slate-950 p-3 font-mono text-xs h-72 sm:h-80 lg:h-[380px] overflow-y-auto flex flex-col gap-1.5 leading-relaxed">
+          <div class="text-slate-500">[Sistema] Pronto. Adicione dispositivos para começar.</div>
         </div>
 
         <form id="manualSendForm" class="p-2.5 bg-slate-900 border-t border-slate-800 flex gap-2">
-          <input id="manualInput" type="text" placeholder="Comando manual (ex: RINS, RF, RC)..."
+          <input id="manualInput" type="text" placeholder="Comando manual..."
             class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg transition cursor-pointer shrink-0">
-            Enviar
-          </button>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg transition cursor-pointer shrink-0">Enviar</button>
         </form>
       </div>
 
-      <!-- Card de Decodificação (agora fica fixo junto com o terminal) -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 flex flex-col gap-3 shrink-0">
         <h3 class="font-semibold text-white flex items-center gap-2">
           <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Decodificação Rápida de Respostas (RF e RC)
+          Decodificação Rápida de Respostas
         </h3>
 
         <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-          <div class="font-mono text-blue-400 font-semibold mb-1">RF → QF=A,B,C,D,E,F,G,H,I,7200</div>
+          <div class="font-mono text-blue-400 font-semibold mb-1">NB2: RF → QF=A,B,C,D,E,F,G,H,I,7200</div>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
             <li><strong class="text-slate-200">A:</strong> Ângulo</li>
             <li><strong class="text-slate-200">B:</strong> Velocidade limite</li>
@@ -255,12 +272,12 @@
             <li><strong class="text-slate-200">G:</strong> Máxima Desaceleração</li>
             <li><strong class="text-slate-200">H:</strong> Modo ECO</li>
             <li><strong class="text-slate-200">I:</strong> Led mode</li>
-            <li><strong class="text-slate-200">J:</strong> TBD (To be defined)</li>
+            <li><strong class="text-slate-200">J:</strong> TBD</li>
           </ul>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-          <div class="font-mono text-emerald-400 font-semibold mb-1">RC → RC=A,B,C,D</div>
+          <div class="font-mono text-emerald-400 font-semibold mb-1">NB2: RC → RC=A,B,C,D</div>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
             <li><strong class="text-slate-200">A:</strong> Tempo Normal (Chave ligada)</li>
             <li><strong class="text-slate-200">B:</strong> Tempo evento</li>
@@ -268,90 +285,535 @@
             <li><strong class="text-slate-200">D:</strong> Tempo para keep alive</li>
           </ul>
         </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+          <div class="font-mono text-cyan-400 font-semibold mb-1">BWS 4G — Comandos SMS/Serial</div>
+          <ul class="text-[11px] text-slate-400 space-y-0.5">
+            <li><strong class="text-slate-200">SMS1/SMS0:</strong> Liga/desliga resposta SMS</li>
+            <li><strong class="text-slate-200">CXIP:</strong> Consulta IP/DNS</li>
+            <li><strong class="text-slate-200">HBn / SHBn:</strong> Transmissão ligado/desligado</li>
+            <li><strong class="text-slate-200">SPEEDn:</strong> Alerta de velocidade</li>
+            <li><strong class="text-slate-200">ENGOFF / ENGON:</strong> Bloqueia/desbloqueia</li>
+            <li><strong class="text-slate-200">MODE1 / MODE2:</strong> Bloqueio progressivo/instantâneo</li>
+            <li><strong class="text-slate-200">TDETn:</strong> Detecção de curva (0 = off)</li>
+            <li><strong class="text-slate-200">TXn:</strong> Keep alive em segundos</li>
+            <li><strong class="text-slate-200">JD1 / JD0:</strong> Jammer on/off</li>
+            <li><strong class="text-slate-200">DKnx:</strong> Odômetro (KM x metros)</li>
+            <li><strong class="text-slate-200">LOCA / GOOGLE / STATUS:</strong> Consultas de posição e status</li>
+          </ul>
+        </div>
       </div>
+
+
+      <!-- E3+ 4G -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 flex flex-col gap-3 shrink-0">
+          <h3 class="font-semibold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            E3+ 4G — Comandos SMS/Serial
+          </h3>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="font-mono text-purple-400 font-semibold mb-1">Rede, Protocolo &amp; Economia</div>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+              <li><strong class="text-slate-200">TCP / UDP:</strong> Tipo de comunicação</li>
+              <li><strong class="text-slate-200">CHGPROTE3 / GT06:</strong> Protocolo E3 ou GT06</li>
+              <li><strong class="text-slate-200">SDMS0 / 1 / 2:</strong> Economia Off / Meia / Máx</li>
+              <li><strong class="text-slate-200">CLEARBUFFER:</strong> Limpar memória buffer</li>
+              <li><strong class="text-slate-200">JD1,0 / 1,1 / 1,2:</strong> Jammer GPS+Rede / GPS / Rede</li>
+              <li><strong class="text-slate-200">JD0:</strong> Desliga detecção de Jammer</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="font-mono text-amber-400 font-semibold mb-1">Bloqueio, Entradas &amp; Ignição</div>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+              <li><strong class="text-slate-200">MODE1 / 2 / 3:</strong> Progr. / Inst. / Inverso</li>
+              <li><strong class="text-slate-200">DC*n1*n2:</strong> Progressão do bloqueio</li>
+              <li><strong class="text-slate-200">MASTER1 / SLAVE1:</strong> Ent. 1 Ignição / SOS</li>
+              <li><strong class="text-slate-200">NEGATIVE2 / SLAVE2:</strong> Ent. 2 Módulo / SOS</li>
+              <li><strong class="text-slate-200">IVON / IVOFF:</strong> Ignição virtual on/off</li>
+              <li><strong class="text-slate-200">VOLTAGE*t1*t2:</strong> Ignição tensão (V1 mín / V2 máx)</li>
+              <li><strong class="text-slate-200">AFON / AFOFF:</strong> Antifurto on/off</li>
+              <li><strong class="text-slate-200">HRn / CLEARHORIMETER:</strong> Horímetro / Reset</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- E3+ 2G -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 flex flex-col gap-3 shrink-0">
+          <h3 class="font-semibold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            E3+ 2G — Comandos SMS (EN / CN)
+          </h3>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="font-mono text-sky-400 font-semibold mb-1">Equivalência Inglês (EN) vs Chinês (CN)</div>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+              <li><strong class="text-slate-200">CHECK / ZT:</strong> Consulta status / config</li>
+              <li><strong class="text-slate-200">ENGOFF / DD:</strong> Bloquear veículo</li>
+              <li><strong class="text-slate-200">ENGON / TD:</strong> Desbloquear veículo</li>
+              <li><strong class="text-slate-200">SPEEDn / CSn:</strong> Alerta de velocidade</li>
+              <li><strong class="text-slate-200">SPEED0 / SCn:</strong> Desliga alerta velocidade</li>
+              <li><strong class="text-slate-200">RST / CSH:</strong> Reset padrão de fábrica</li>
+              <li><strong class="text-slate-200">RESTART / CQ:</strong> Reiniciar equipamento</li>
+              <li><strong class="text-slate-200">LOCA / DW:</strong> Consulta posição GPS</li>
+              <li><strong class="text-slate-200">LBS / JZ:</strong> Consulta posição LBS</li>
+              <li><strong class="text-slate-200">SENSEn / ZD=n:</strong> Acelerômetro (0-10)</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="font-mono text-teal-400 font-semibold mb-1">Alertas, Pânico &amp; Controles</div>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+              <li><strong class="text-slate-200">BJ1 / BJ0:</strong> Alerta ignição/corte on/off</li>
+              <li><strong class="text-slate-200">JD1 / JD0:</strong> Alerta falha GPRS on/off</li>
+              <li><strong class="text-slate-200">SLAVE / MASTER:</strong> Habilita/desabilita pânico</li>
+              <li><strong class="text-slate-200">MODE1 / 2 / 3:</strong> Progr. / Inst. / Inverso</li>
+              <li><strong class="text-slate-200">TURNDETON / OFF:</strong> Curva on/off</li>
+              <li><strong class="text-slate-200">IVON / IVOFF:</strong> Ignição virtual on/off</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- LONG LIFE -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 flex flex-col gap-3 shrink-0">
+          <h3 class="font-semibold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Long Life — Comandos SMS
+          </h3>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="font-mono text-amber-400 font-semibold mb-1">Transmissão, Emergência &amp; Diagnóstico</div>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+              <li><strong class="text-slate-200">HBn / SHBn:</strong> Report ligado / estático</li>
+              <li><strong class="text-slate-200">TXn:</strong> Keep alive (segundos)</li>
+              <li><strong class="text-slate-200">SOSn1#n2#n3#:</strong> Até 3 números SOS</li>
+              <li><strong class="text-slate-200">SENSEn / ZDn:</strong> Sensib. (0 máx / 10 mín)</li>
+              <li><strong class="text-slate-200">BJ1 / BJ0:</strong> Alerta corte/ignição on/off</li>
+              <li><strong class="text-slate-200">TURNDETON / OFF:</strong> Report em curva on/off</li>
+              <li><strong class="text-slate-200">STATUS / CHECK:</strong> Status e parâmetros</li>
+              <li><strong class="text-slate-200">ET / &lt;EXT87&gt;:</strong> Ver FW / Atualizar FW</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PERSONAL -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 flex flex-col gap-3 shrink-0">
+          <h3 class="font-semibold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Personal — Comandos SMS &amp; Voz
+          </h3>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="font-mono text-rose-400 font-semibold mb-1">Chamadas, SOS &amp; Alertas</div>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+              <li><strong class="text-slate-200">CALL:</strong> Liga para número principal</li>
+              <li><strong class="text-slate-200">TEL0 / TEL1:</strong> Chamada só principal / todos</li>
+              <li><strong class="text-slate-200">SOSn1#n2#n3#:</strong> Números SOS (máx. 10)</li>
+              <li><strong class="text-slate-200">BJ1 / BJ0:</strong> Alertas SMS on/off</li>
+              <li><strong class="text-slate-200">SENSEn / ZD=n:</strong> Sensib. (0 máx / 10 mín)</li>
+              <li><strong class="text-slate-200">HBn / SHBn:</strong> Report movimento / parado</li>
+              <li><strong class="text-slate-200">TURNDETON / OFF:</strong> Report ângulo on/off</li>
+              <li><strong class="text-slate-200">LOCA / GOOGLE:</strong> Posição GPS e link Maps</li>
+            </ul>
+          </div>
+        </div>
 
     </aside>
   </main>
 
   <script>
-    const DEFAULT_COMMANDS = [
+    // ============================================================
+    // PRESETS
+    // ============================================================
+    const DEFAULT_COMMANDS_NB2 = [
       { id: 1, item: 'Debug', action: 'Ação', command: 'DN', description: 'Ligar Debug na saída serial.' },
       { id: 2, item: 'Debug', action: 'Ação', command: 'DF', description: 'Desligar Debug na saída serial.' },
       { id: 3, item: 'Serial Number', action: 'Consultar', command: 'RINS', description: 'Consulta serial number do dispositivo.' },
-      { id: 4, item: 'APN', action: 'Definir', command: 'WIAP=bws.br,bws,bws', description: 'Definir APN, usuário e senha do SIM Card.' },
-      { id: 5, item: 'APN', action: 'Consultar', command: 'RIAP', description: 'Consultar APN atual configurada.' },
-      { id: 6, item: 'IP1', action: 'Definir', command: 'WIP1=0.0.0.0:0', description: 'Definir endereço IP1 e porta (ex: 123.123.123.123:1234).' },
-      { id: 7, item: 'IP1', action: 'Consultar', command: 'RIP1', description: 'Consultar IP1 atual.' },
-      { id: 8, item: 'IP2', action: 'Definir', command: 'WIP2=0.0.0.0:0', description: 'Definir endereço IP2 e porta.' },
-      { id: 9, item: 'IP2', action: 'Consultar', command: 'RIP2', description: 'Consultar IP2 atual.' },
-      { id: 10, item: 'DNS1', action: 'Definir', command: 'WID1=gw2.bws-infra.com:7001', description: 'Definir domínio e porta do DNS1.' },
-      { id: 11, item: 'DNS1', action: 'Consultar', command: 'RID1', description: 'Consultar DNS1 atual.' },
-      { id: 12, item: 'DNS2', action: 'Definir', command: 'WID2=gw2.bws-infra.com:7001', description: 'Definir domínio e porta do DNS2.' },
-      { id: 13, item: 'DNS2', action: 'Consultar', command: 'RID2', description: 'Consultar DNS2 atual.' },
-      { id: 14, item: 'Chave Ligada', action: 'Definir', command: 'WCN=60', description: 'Definir tempo de comunicação em movimento. Período em segundos.' },
-      { id: 15, item: 'Chave Ligada', action: 'Consultar', command: 'RCN', description: 'Consultar tempo atual com chave ligada.' },
-      { id: 16, item: 'Chave Desligada', action: 'Definir', command: 'WCW=60', description: 'Definir tempo de comunicação com veículo estático. Período em minutos.' },
-      { id: 17, item: 'Chave Desligada', action: 'Consultar', command: 'RCW', description: 'Consultar tempo atual com chave desligada.' },
-      { id: 18, item: 'Em evento', action: 'Definir', command: 'WCE=10', description: 'Definir o tempo de report em evento. Período em segundos.' },
-      { id: 19, item: 'Em evento', action: 'Consultar', command: 'RCE', description: 'Consulta o tempo atual definido para evento.' },
-      { id: 20, item: 'Keep Alive', action: 'Definir', command: 'WCK=60', description: 'Definir tempo de Keep Alive. Período em segundos.' },
-      { id: 21, item: 'Keep Alive', action: 'Consultar', command: 'RCK', description: 'Consultar tempo atual de Keep Alive.' },
-      {
-        id: 22,
-        item: 'Modo de Economia',
-        action: 'Definir',
-        command: 'WFSM=1',
-        description: '0 - Sem economia (Módulos ligados) | 1 - Meia Economia (GPS desligado) | 2 - Máxima Economia (Ambos desligados).',
-        presets: [
-          { label: '0 - Sem economia', value: 'WFSM=0' },
-          { label: '1 - Meia economia', value: 'WFSM=1' },
-          { label: '2 - Máxima economia', value: 'WFSM=2' }
-        ]
-      },
-      { id: 23, item: 'Modo de Economia', action: 'Consultar', command: 'RFSM', description: 'Consultar modo de economia atual.' },
+      { id: 4, item: 'APN', action: 'Definir', command: 'WIAP=bws.br,bws,bws', description: 'Definir APN, usuário e senha.' },
+      { id: 5, item: 'APN', action: 'Consultar', command: 'RIAP', description: 'Consultar APN atual.' },
+      { id: 6, item: 'IP1', action: 'Definir', command: 'WIP1=0.0.0.0:0', description: 'Definir IP1 e porta.' },
+      { id: 7, item: 'IP1', action: 'Consultar', command: 'RIP1', description: 'Consultar IP1.' },
+      { id: 8, item: 'IP2', action: 'Definir', command: 'WIP2=0.0.0.0:0', description: 'Definir IP2 e porta.' },
+      { id: 9, item: 'IP2', action: 'Consultar', command: 'RIP2', description: 'Consultar IP2.' },
+      { id: 10, item: 'DNS1', action: 'Definir', command: 'WID1=gw2.bws-infra.com:7001', description: 'Definir DNS1.' },
+      { id: 11, item: 'DNS1', action: 'Consultar', command: 'RID1', description: 'Consultar DNS1.' },
+      { id: 12, item: 'DNS2', action: 'Definir', command: 'WID2=gw2.bws-infra.com:7001', description: 'Definir DNS2.' },
+      { id: 13, item: 'DNS2', action: 'Consultar', command: 'RID2', description: 'Consultar DNS2.' },
+      { id: 14, item: 'Chave Ligada', action: 'Definir', command: 'WCN=60', description: 'Tempo comunicação em movimento (s).' },
+      { id: 15, item: 'Chave Ligada', action: 'Consultar', command: 'RCN', description: 'Consultar tempo chave ligada.' },
+      { id: 16, item: 'Chave Desligada', action: 'Definir', command: 'WCW=60', description: 'Tempo comunicação estático (min).' },
+      { id: 17, item: 'Chave Desligada', action: 'Consultar', command: 'RCW', description: 'Consultar tempo chave desligada.' },
+      { id: 18, item: 'Em evento', action: 'Definir', command: 'WCE=10', description: 'Tempo report em evento (s).' },
+      { id: 19, item: 'Em evento', action: 'Consultar', command: 'RCE', description: 'Consultar tempo evento.' },
+      { id: 20, item: 'Keep Alive', action: 'Definir', command: 'WCK=60', description: 'Tempo Keep Alive (s).' },
+      { id: 21, item: 'Keep Alive', action: 'Consultar', command: 'RCK', description: 'Consultar Keep Alive.' },
+      { id: 22, item: 'Modo de Economia', action: 'Definir', command: 'WFSM=1', description: '0-Sem | 1-Meia | 2-Máxima.',
+        presets: [{label:'0-Sem',value:'WFSM=0'},{label:'1-Meia',value:'WFSM=1'},{label:'2-Máxima',value:'WFSM=2'}] },
+      { id: 23, item: 'Modo de Economia', action: 'Consultar', command: 'RFSM', description: 'Consultar modo economia.' },
       { id: 24, item: 'Odômetro', action: 'Definir', command: 'WODM=0', description: 'Definir odômetro inicial.' },
-      { id: 25, item: 'Odômetro', action: 'Consultar', command: 'RODM', description: 'Consultar odômetro atual.' },
-      { id: 26, item: 'Curva (Ângulo/Proa)', action: 'Definir', command: 'WFA=45', description: 'Definir ângulo de report em curva (Exemplo: WFA=45).' },
-      { id: 27, item: 'Curva (Ângulo/Proa)', action: 'Consultar', command: 'RFA', description: 'Consultar ângulo configurado.' },
-      
+      { id: 25, item: 'Odômetro', action: 'Consultar', command: 'RODM', description: 'Consultar odômetro.' },
+      { id: 26, item: 'Curva', action: 'Definir', command: 'WFA=45', description: 'Ângulo de report em curva.' },
+      { id: 27, item: 'Curva', action: 'Consultar', command: 'RFA', description: 'Consultar ângulo.' },
       { id: 28, item: 'Modo de bloqueio', action: 'Definir', command: 'WOUT=0,0,1', description: 'Bloqueio Progressivo.' },
-
       { id: 29, item: 'Modo de bloqueio', action: 'Definir', command: 'WOUT=0,0,0', description: 'Bloqueio Instantâneo.' },
       { id: 30, item: 'Modo de bloqueio', action: 'Definir', command: 'WOUT=0,0,8', description: 'Bloqueio Invertido.' },
-      { id: 31, item: 'Modo de bloqueio', action: 'Consultar', command: 'ROUT', description: 'Consultar modo de bloqueio atual.' },
-      { id: 32, item: 'Saída', action: 'Ação', command: 'BLON', description: 'Ativar saída de bloqueio.' },
-      { id: 33, item: 'Saída', action: 'Ação', command: 'BLOFF', description: 'Desativar saída de bloqueio.' },
-      { id: 34, item: 'Consultar tempos', action: 'Consultar', command: 'RC', description: 'RC=A,B,C,D (A: Chave ligada, B: Evento, C: Wake chave desligada, D: Keep alive).' },
-      { id: 35, item: 'Velocidade limite', action: 'Definir', command: 'WFV=110', description: 'Definir velocidade limite em km/h (máx. 255).' },
-      { id: 36, item: 'Velocidade limite', action: 'Consultar', command: 'RFV', description: 'Consultar velocidade limite.' },
-      { id: 37, item: 'Reiniciar dispositivo', action: 'Ação', command: 'CRTT', description: 'Reinicia os módulos do dispositivo.' },
-      { id: 38, item: 'Versão de FW', action: 'Consultar', command: 'RFW', description: 'Consulta versão de firmware do dispositivo.' },
-      { id: 39, item: 'Ler tabela de função', action: 'Consultar', command: 'RF', description: 'Retorna QF=A,B,C,D,E,F,G,H,I,7200 (Ângulo, Vel, Sensibilidade, Accell, ECO, LED).' },
-      { id: 40, item: 'IMEI', action: 'Consultar', command: 'RIMEI', description: 'Consulta o IMEI do módulo celular do dispositivo.' },
-      { id: 41, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'Consultar ICCID do SIM Card inserido.' },
-      { id: 42, item: 'Tempo para sleep', action: 'Definir', command: 'WCS=60', description: 'Define tempo para iniciar sleep (segundos, padrão = 60).' },
-      { id: 43, item: 'Tempo para sleep', action: 'Consultar', command: 'RCS', description: 'Consulta o tempo para iniciar sleep.' },
-      {
-        id: 44,
-        item: 'Movimento indevido',
-        action: 'Definir',
-        command: 'WFFMV=0',
-        description: '0 = Habilita | 1 = Desabilita (Requer instalação com ignição física).',
-        presets: [
-          { label: '0 - Habilita', value: 'WFFMV=0' },
-          { label: '1 - Desabilita', value: 'WFFMV=1' }
-        ]
-      },
-      { id: 45, item: 'Movimento indevido', action: 'Consultar', command: 'RFFMV', description: 'Consulta status de movimento indevido.' }
+      { id: 31, item: 'Modo de bloqueio', action: 'Consultar', command: 'ROUT', description: 'Consultar modo bloqueio.' },
+      { id: 32, item: 'Saída', action: 'Ação', command: 'BLON', description: 'Ativar saída bloqueio.' },
+      { id: 33, item: 'Saída', action: 'Ação', command: 'BLOFF', description: 'Desativar saída bloqueio.' },
+      { id: 34, item: 'Consultar tempos', action: 'Consultar', command: 'RC', description: 'RC=A,B,C,D.' },
+      { id: 35, item: 'Velocidade limite', action: 'Definir', command: 'WFV=110', description: 'Velocidade limite km/h.' },
+      { id: 36, item: 'Velocidade limite', action: 'Consultar', command: 'RFV', description: 'Consultar velocidade.' },
+      { id: 37, item: 'Reiniciar dispositivo', action: 'Ação', command: 'CRTT', description: 'Reinicia módulos.' },
+      { id: 38, item: 'Versão de FW', action: 'Consultar', command: 'RFW', description: 'Versão firmware.' },
+      { id: 39, item: 'Ler tabela de função', action: 'Consultar', command: 'RF', description: 'QF=A..I,7200.' },
+      { id: 40, item: 'IMEI', action: 'Consultar', command: 'RIMEI', description: 'IMEI módulo celular.' },
+      { id: 41, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'ICCID do SIM.' },
+      { id: 42, item: 'Tempo para sleep', action: 'Definir', command: 'WCS=60', description: 'Tempo para sleep (s).' },
+      { id: 43, item: 'Tempo para sleep', action: 'Consultar', command: 'RCS', description: 'Consultar tempo sleep.' },
+      { id: 44, item: 'Movimento indevido', action: 'Definir', command: 'WFFMV=0', description: '0-Habilita | 1-Desabilita.',
+        presets: [{label:'0-Habilita',value:'WFFMV=0'},{label:'1-Desabilita',value:'WFFMV=1'}] },
+      { id: 45, item: 'Movimento indevido', action: 'Consultar', command: 'RFFMV', description: 'Status movimento indevido.' }
     ];
 
-    const STORAGE_KEY = 'bws_nb2_commands_v1';
+    const DEFAULT_COMMANDS_4G = [
+      { id: 1001, item: 'Registro de dispositivo', action: 'Ação', command: 'REG000000#', description: 'Registra o dispositivo.' },
+      { id: 1002, item: 'Resposta de SMS', action: 'Definir', command: 'SMS1', description: 'Liga resposta SMS.',
+        presets: [{label:'SMS1-Ligado',value:'SMS1'},{label:'SMS0-Desligado',value:'SMS0'}] },
+      { id: 1003, item: 'APN', action: 'Definir', command: 'APN*suaapn*usuário*senha', description: 'APN*apn*usuario*senha' },
+      { id: 1004, item: 'IP1', action: 'Definir', command: 'IP1#999.999.999#0000#', description: 'IP1#IP#PORTA#' },
+      { id: 1005, item: 'IP2', action: 'Definir', command: 'IP2#999.999.999#0000#', description: 'IP2#IP#PORTA#' },
+      { id: 1006, item: 'IP', action: 'Consultar', command: 'CXIP', description: 'Verificar IP.' },
+      { id: 1007, item: 'DNS', action: 'Definir', command: 'DNS#Nome#porta#', description: 'DNS#Nome#porta#' },
+      { id: 1008, item: 'DNS', action: 'Consultar', command: 'CXIP', description: 'Verificar DNS/IP.' },
+      { id: 1009, item: 'Modo de Economia', action: 'Definir', command: 'SDMS1', description: 'SDMS1 Meia | SDMS2 Máxima.',
+        presets: [{label:'SDMS1-Meia',value:'SDMS1'},{label:'SDMS2-Máxima',value:'SDMS2'}] },
+      { id: 1010, item: 'Fuso horário', action: 'Definir', command: 'TZE0', description: 'TZE0 Leste | TZW0 Oeste.',
+        presets: [{label:'TZE0-Leste',value:'TZE0'},{label:'TZW0-Oeste',value:'TZW0'}] },
+      { id: 1011, item: 'Transmissão ligado', action: 'Definir', command: 'HB60', description: 'HBn (5<n<65535).' },
+      { id: 1012, item: 'Transmissão desligado', action: 'Definir', command: 'SHB3600', description: 'SHBn (5<n<65535).' },
+      { id: 1013, item: 'Alerta velocidade', action: 'Definir', command: 'SPEED150', description: 'SPEEDn (5<n<255).' },
+      { id: 1014, item: 'Bloqueio', action: 'Ação', command: 'ENGOFF', description: 'ENGOFF | ENGON.',
+        presets: [{label:'ENGOFF-Bloquear',value:'ENGOFF'},{label:'ENGON-Desbloquear',value:'ENGON'}] },
+      { id: 1015, item: 'LBS', action: 'Definir', command: 'LBSON', description: 'LBSON | LBSOFF.',
+        presets: [{label:'LBSON-Ligar',value:'LBSON'},{label:'LBSOFF-Desligar',value:'LBSOFF'}] },
+      { id: 1016, item: 'Senha', action: 'Definir', command: 'MODIFYPW000000123456', description: 'MODIFYPW + senha.' },
+      { id: 1017, item: 'Limpar buffer', action: 'Ação', command: 'CLEARBUFFER', description: 'Limpar buffer.' },
+      { id: 1018, item: 'Controle equipamento', action: 'Ação', command: 'RST', description: 'RST | RESTART.',
+        presets: [{label:'RST-Restaurar',value:'RST'},{label:'RESTART-Reiniciar',value:'RESTART'}] },
+      { id: 1019, item: 'Odômetro', action: 'Definir', command: 'DK0', description: 'DKnx (KM x metros).' },
+      { id: 1020, item: 'Detecção de curva', action: 'Definir', command: 'TDET45', description: 'TDETn (5<n<90) | TDET0 off.',
+        presets: [{label:'TDET45-Ligar',value:'TDET45'},{label:'TDET0-Desligar',value:'TDET0'}] },
+      { id: 1021, item: 'Keep Alive', action: 'Definir', command: 'TX180', description: 'TXn (segundos).' },
+      { id: 1022, item: 'Detecção de Jammer', action: 'Definir', command: 'JD1', description: 'JD1 | JD0.',
+        presets: [{label:'JD1-Ligar',value:'JD1'},{label:'JD0-Desligar',value:'JD0'}] },
+      { id: 1023, item: 'Tipo de bloqueio', action: 'Definir', command: 'MODE1', description: 'MODE1 Progressivo | MODE2 Instantâneo.',
+        presets: [{label:'MODE1-Progressivo',value:'MODE1'},{label:'MODE2-Instantâneo',value:'MODE2'}] },
+      { id: 1024, item: 'Tipo de saída', action: 'Definir', command: 'MODE30', description: 'MODE30 Normal | MODE31 Invertida.',
+        presets: [{label:'MODE30-Normal',value:'MODE30'},{label:'MODE31-Invertida',value:'MODE31'}] },
+      { id: 1025, item: 'LED', action: 'Definir', command: 'LEDON', description: 'LEDON | LEDOFF.',
+        presets: [{label:'LEDON-Ligar',value:'LEDON'},{label:'LEDOFF-Desligar',value:'LEDOFF'}] },
+      { id: 1026, item: 'IMEI', action: 'Consultar', command: 'IMEI', description: 'IMEI módulo celular.' },
+      { id: 1027, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'ICCID do SIM.' },
+      { id: 1028, item: 'Posição de LBS', action: 'Consultar', command: 'LBS', description: 'Posição LBS.' },
+      { id: 1029, item: 'Versão de FW', action: 'Consultar', command: 'ET', description: 'Versão firmware.' },
+      { id: 1030, item: 'Latitude e longitude', action: 'Consultar', command: 'LOCA', description: 'Lat/lon.' },
+      { id: 1031, item: 'Google link', action: 'Consultar', command: 'GOOGLE', description: 'Link Google Maps.' },
+      { id: 1032, item: 'Status', action: 'Consultar', command: 'STATUS', description: 'Status dispositivo.' },
+      { id: 1033, item: 'Configuração', action: 'Consultar', command: 'CHECK', description: 'Configuração.' }
+    ];
+
+
+    const DEFAULT_COMMANDS_E3_2G = [
+  { id: 2001, item: 'Registro de dispositivo', action: 'Ação', command: 'REG000000#', description: 'Registrar o dispositivo.' },
+  { id: 2002, item: 'Resposta de SMS', action: 'Ação', command: 'SMS1', description: 'Ligar/Desligar resposta de SMS.',
+    presets: [{label:'SMS1-Ligado',value:'SMS1'}, {label:'SMS0-Desligado',value:'SMS0'}] },
+  { id: 2003, item: 'Idioma de SMS', action: 'Definir', command: 'EN', description: 'Definir idioma de SMS (Inglês / Chinês).',
+    presets: [{label:'EN-Inglês',value:'EN'}, {label:'CN-Chinês',value:'CN'}] },
+  { id: 2004, item: 'APN', action: 'Definir', command: 'APN*SUAAPN*USUARIO*SENHA', description: 'Configurar APN, usuário e senha.' },
+  { id: 2005, item: 'APN', action: 'Consultar', command: 'CHECK', description: 'Verificar APN (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 2006, item: 'IP1', action: 'Definir', command: 'IP1#999.999.999#0000#', description: 'Configurar IP1 e porta.' },
+  { id: 2007, item: 'IP2', action: 'Definir', command: 'IP2#999.999.999#0000#', description: 'Configurar IP2 e porta.' },
+  { id: 2008, item: 'IP', action: 'Consultar', command: 'CXIP', description: 'Verificar endereço de IP.' },
+  { id: 2009, item: 'DNS', action: 'Definir', command: 'DNS#NOME#PORTA#', description: 'Configurar DNS e porta.' },
+  { id: 2010, item: 'DNS', action: 'Consultar', command: 'DNS', description: 'Verificar DNS.' },
+  { id: 2011, item: 'Fuso horário', action: 'Definir', command: 'TZE0', description: 'Fuso horário (TZE0 Leste | TZW0 Oeste).',
+    presets: [{label:'TZE0-Leste',value:'TZE0'}, {label:'TZW0-Oeste',value:'TZW0'}] },
+  { id: 2012, item: 'Fuso horário', action: 'Consultar', command: 'CHECK', description: 'Verificar fuso horário (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 2013, item: 'Transmissão carro ligado', action: 'Definir', command: 'HB60', description: 'Intervalo de transmissão quando o carro está ligado (5 < n < 65535).' },
+  { id: 2014, item: 'Transmissão carro ligado', action: 'Consultar', command: 'CHECK', description: 'Verificar intervalo carro ligado (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 2015, item: 'Transmissão carro desligado', action: 'Definir', command: 'SHB3600', description: 'Intervalo de transmissão quando o carro está desligado.' },
+  { id: 2016, item: 'Transmissão carro desligado', action: 'Consultar', command: 'CHECK', description: 'Verificar intervalo carro desligado (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 2017, item: 'Status', action: 'Consultar', command: 'CHECK', description: 'Verificar status (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 2018, item: 'Google link', action: 'Consultar', command: 'GOOGLE', description: 'Verificar link do Google com localização.' },
+  { id: 2019, item: 'Alerta de alta velocidade', action: 'Definir', command: 'SPEEDN', description: 'Configurar alerta de alta velocidade (EN: SPEEDN | CN: CSN).',
+    presets: [{label:'SPEEDN-EN',value:'SPEEDN'}, {label:'CSN-CN',value:'CSN'}] },
+  { id: 2020, item: 'Alerta de alta velocidade', action: 'Consultar', command: 'CHECK', description: 'Verificar alerta de alta velocidade (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 2021, item: 'Alerta de alta velocidade', action: 'Ação', command: 'SPEED0', description: 'Desligar alerta de alta velocidade (EN: SPEED0 | CN: SCN).',
+    presets: [{label:'SPEED0-EN',value:'SPEED0'}, {label:'SCN-CN',value:'SCN'}] },
+  { id: 2022, item: 'Bloqueio', action: 'Ação', command: 'ENGOFF', description: 'Bloquear veículo (EN: ENGOFF | CN: DD).',
+    presets: [{label:'ENGOFF-EN',value:'ENGOFF'}, {label:'DD-CN',value:'DD'}] },
+  { id: 2023, item: 'Bloqueio', action: 'Ação', command: 'ENGON', description: 'Desbloquear veículo (EN: ENGON | CN: TD).',
+    presets: [{label:'ENGON-EN',value:'ENGON'}, {label:'TD-CN',value:'TD'}] },
+  { id: 2024, item: 'Posição LBS', action: 'Ação', command: 'LBSON', description: 'Ligar/Desligar posição LBS.',
+    presets: [{label:'LBSON-Ligar',value:'LBSON'}, {label:'LBSOFF-Desligar',value:'LBSOFF'}] },
+  { id: 2025, item: 'Posição de LBS', action: 'Consultar', command: 'LBS', description: 'Verificar posição de LBS (EN: LBS | CN: JZ).',
+    presets: [{label:'LBS-EN',value:'LBS'}, {label:'JZ-CN',value:'JZ'}] },
+  { id: 2026, item: 'IMEI', action: 'Consultar', command: 'IMEI', description: 'Verificar IMEI.' },
+  { id: 2027, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'Verificar ICCID.' },
+  { id: 2028, item: 'Senha do dispositivo', action: 'Definir', command: 'MODIFYPW000000123456', description: 'Configurar senha (EN: MODIFYPW... | CN: XGMM...).',
+    presets: [{label:'MODIFYPW-EN',value:'MODIFYPW000000123456'}, {label:'XGMM-CN',value:'XGMM000000123456'}] },
+  { id: 2029, item: 'Controle do equipamento', action: 'Ação', command: 'RST', description: 'Restaurar configuração padrão (EN: RST | CN: CSH).',
+    presets: [{label:'RST-EN',value:'RST'}, {label:'CSH-CN',value:'CSH'}] },
+  { id: 2030, item: 'Controle do equipamento', action: 'Ação', command: 'RESTART', description: 'Reiniciar equipamento (EN: RESTART | CN: CQ).',
+    presets: [{label:'RESTART-EN',value:'RESTART'}, {label:'CQ-CN',value:'CQ'}] },
+  { id: 2031, item: 'Versão de Firmware', action: 'Consultar', command: 'ET', description: 'Verificar versão de Firmware.' },
+  { id: 2032, item: 'Posição de GPS', action: 'Consultar', command: 'LOCA', description: 'Verificar posição de GPS (EN: LOCA | CN: DW).',
+    presets: [{label:'LOCA-EN',value:'LOCA'}, {label:'DW-CN',value:'DW'}] },
+  { id: 2033, item: 'Atualizar Firmware', action: 'Ação', command: '<EXT87>', description: 'Atualizar Firmware.' },
+  { id: 2034, item: 'Hodômetro', action: 'Definir', command: 'DK0', description: 'Configurar hodômetro (n = valor em KM).' },
+  { id: 2035, item: 'Atualização por curva', action: 'Ação', command: 'TURNDETON', description: 'Ativar/Desativar atualização de posição em curva.',
+    presets: [{label:'TURNDETON-Ligar',value:'TURNDETON'}, {label:'TURNDETOFF-Desligar',value:'TURNDETOFF'}] },
+  { id: 2036, item: 'Tempo de TX', action: 'Definir', command: 'TXN', description: 'Definir tempo de TX (n = tempo em segundos).' },
+  { id: 2037, item: 'Sensibilidade acelerômetro', action: 'Definir', command: 'SENSEN', description: 'Sensibilidade 0-10, 0 mais / 10 menos sensível (EN: SENSEN | CN: ZD=5).',
+    presets: [{label:'SENSEN-EN',value:'SENSEN'}, {label:'ZD=5-CN',value:'ZD=5'}] },
+  { id: 2038, item: 'Alerta ignição/corte', action: 'Ação', command: 'BJ1', description: 'Ligar/Desligar alerta de ignição/corte de alimentação (SMS).',
+    presets: [{label:'BJ1-Ligar',value:'BJ1'}, {label:'BJ0-Desligar',value:'BJ0'}] },
+  { id: 2039, item: 'Alerta falha GPRS', action: 'Ação', command: 'JD1', description: 'Ligar/Desligar alerta de falha de GPRS (SMS).',
+    presets: [{label:'JD1-Ligar',value:'JD1'}, {label:'JD0-Desligar',value:'JD0'}] },
+  { id: 2040, item: 'Tipo de bloqueio', action: 'Definir', command: 'MODE1', description: 'MODE1 Progressivo | MODE2 Instantâneo | MODE3 Inverso.',
+    presets: [{label:'MODE1-Progressivo',value:'MODE1'}, {label:'MODE2-Instantâneo',value:'MODE2'}, {label:'MODE3-Inverso',value:'MODE3'}] },
+  { id: 2041, item: 'LED', action: 'Ação', command: 'LEDON', description: 'Ligar/Desligar LED.',
+    presets: [{label:'LEDON-Ligar',value:'LEDON'}, {label:'LEDOFF-Desligar',value:'LEDOFF'}] },
+  { id: 2042, item: 'Ignição virtual', action: 'Ação', command: 'IVON', description: 'Ligar/Desligar ignição virtual.',
+    presets: [{label:'IVON-Ligar',value:'IVON'}, {label:'IVOFF-Desligar',value:'IVOFF'}] },
+  { id: 2043, item: 'Status', action: 'Consultar', command: 'STATUS', description: 'Verificar status.' },
+  { id: 2044, item: 'Botão de pânico', action: 'Ação', command: 'SLAVE', description: 'Habilitar/Desabilitar botão de pânico.',
+    presets: [{label:'SLAVE-Habilitar',value:'SLAVE'}, {label:'MASTER-Desabilitar',value:'MASTER'}] }
+];
+
+
+
+const DEFAULT_COMMANDS_LONG_LIFE = [
+  { id: 3001, item: 'Registro de dispositivo', action: 'Ação', command: 'REG000000#', description: 'Registrar o dispositivo.' },
+  { id: 3002, item: 'Resposta de SMS', action: 'Definir', command: 'SMS1', description: 'Ligar/Desligar resposta de SMS.',
+    presets: [{label:'SMS1-Ligado',value:'SMS1'}, {label:'SMS0-Desligado',value:'SMS0'}] },
+  { id: 3003, item: 'Idioma de SMS', action: 'Definir', command: 'EN', description: 'Definir idioma de SMS (Inglês / Chinês).',
+    presets: [{label:'EN-Inglês',value:'EN'}, {label:'CN-Chinês',value:'CN'}] },
+  { id: 3004, item: 'APN', action: 'Definir', command: 'APN*SUAAPN*USUARIO*SENHA', description: 'Definir APN, usuário e senha.' },
+  { id: 3005, item: 'APN', action: 'Consultar', command: 'CHECK', description: 'Consultar APN (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 3006, item: 'IP1', action: 'Definir', command: 'IP1#999.999.999#0000#', description: 'Definir IP1 e porta.' },
+  { id: 3007, item: 'IP2', action: 'Definir', command: 'IP2#999.999.999#0000#', description: 'Definir IP2 e porta.' },
+  { id: 3008, item: 'IP', action: 'Consultar', command: 'CXIP', description: 'Consultar endereço de IP.' },
+  { id: 3009, item: 'DNS', action: 'Definir', command: 'DNS#NOME#PORTA#', description: 'Definir DNS e porta.' },
+  { id: 3010, item: 'DNS', action: 'Consultar', command: 'DNS', description: 'Consultar DNS atual.' },
+  { id: 3011, item: 'Fuso horário', action: 'Definir', command: 'APN*SUAAPN*USUARIO*SENHA', description: 'Configurar fuso horário (conforme tabela original).' },
+  { id: 3012, item: 'Fuso horário', action: 'Consultar', command: 'CHECK', description: 'Consultar fuso horário (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 3013, item: 'Chave Ligada', action: 'Definir', command: 'HB60', description: 'Intervalo de transmissão em modo TCP (5 < n < 65535).' },
+  { id: 3014, item: 'Chave Ligada', action: 'Consultar', command: 'CHECK', description: 'Consultar tempo chave ligada (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 3015, item: 'Chave Desligada', action: 'Definir', command: 'SHB3600', description: 'Intervalo de transmissão com carro desligado.' },
+  { id: 3016, item: 'Chave Desligada', action: 'Consultar', command: 'CHECK', description: 'Consultar tempo chave desligada (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 3017, item: 'Status', action: 'Consultar', command: 'STATUS', description: 'Consultar status do dispositivo.' },
+  { id: 3018, item: 'Google Link', action: 'Consultar', command: 'GOOGLE', description: 'Consultar link de localização no Google Maps.' },
+  { id: 3019, item: 'Velocidade limite', action: 'Definir', command: 'SPEEDN', description: 'Definir alerta de velocidade em km/h (EN: SPEEDN | CN: CSN).',
+    presets: [{label:'SPEEDN-EN',value:'SPEEDN'}, {label:'CSN-CN',value:'CSN'}] },
+  { id: 3020, item: 'Velocidade limite', action: 'Consultar', command: 'CHECK', description: 'Consultar velocidade limite (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 3021, item: 'Velocidade limite', action: 'Definir', command: 'SPEED0', description: 'Desligar alerta de velocidade (EN: SPEED0 | CN: SCN).',
+    presets: [{label:'SPEED0-EN',value:'SPEED0'}, {label:'SCN-CN',value:'SCN'}] },
+  { id: 3022, item: 'Posição LBS', action: 'Ação', command: 'LBSON', description: 'Ativar/Desativar posição LBS.',
+    presets: [{label:'LBSON-Ligar',value:'LBSON'}, {label:'LBSOFF-Desligar',value:'LBSOFF'}] },
+  { id: 3023, item: 'Posição LBS', action: 'Consultar', command: 'LBS', description: 'Consultar posição LBS (EN: LBS | CN: JZ).',
+    presets: [{label:'LBS-EN',value:'LBS'}, {label:'JZ-CN',value:'JZ'}] },
+  { id: 3024, item: 'IMEI', action: 'Consultar', command: 'IMEI', description: 'Consultar IMEI do dispositivo.' },
+  { id: 3025, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'Consultar ICCID do SIM.' },
+  { id: 3026, item: 'Senha do dispositivo', action: 'Definir', command: 'MODIFYPW000000123456', description: 'Alterar senha do dispositivo (EN: MODIFYPW... | CN: XGMM...).',
+    presets: [{label:'MODIFYPW-EN',value:'MODIFYPW000000123456'}, {label:'XGMM-CN',value:'XGMM000000123456'}] },
+  { id: 3027, item: 'Controle do equipamento', action: 'Ação', command: 'RST', description: 'Restaurar padrão de fábrica / reset (EN: RST | CN: CSH).',
+    presets: [{label:'RST-EN',value:'RST'}, {label:'CSH-CN',value:'CSH'}] },
+  { id: 3028, item: 'Reiniciar dispositivo', action: 'Ação', command: 'RESTART', description: 'Reiniciar dispositivo (EN: RESTART | CN: CQ).',
+    presets: [{label:'RESTART-EN',value:'RESTART'}, {label:'CQ-CN',value:'CQ'}] },
+  { id: 3029, item: 'Versão de FW', action: 'Consultar', command: 'ET', description: 'Consultar versão de firmware.' },
+  { id: 3030, item: 'Posição GPS', action: 'Consultar', command: 'LOCA', description: 'Consultar posição de GPS (EN: LOCA | CN: DW).',
+    presets: [{label:'LOCA-EN',value:'LOCA'}, {label:'DW-CN',value:'DW'}] },
+  { id: 3031, item: 'Atualizar firmware', action: 'Ação', command: '<EXT87>', description: 'Atualizar firmware do equipamento.' },
+  { id: 3032, item: 'Odômetro', action: 'Definir', command: 'DKN', description: 'Definir hodômetro (n = valor em KM).' },
+  { id: 3033, item: 'Curva', action: 'Ação', command: 'TURNDETON', description: 'Ativar/Desativar atualização de posição em curva.',
+    presets: [{label:'TURNDETON-Ligar',value:'TURNDETON'}, {label:'TURNDETOFF-Desligar',value:'TURNDETOFF'}] },
+  { id: 3034, item: 'Keep Alive', action: 'Definir', command: 'TXN', description: 'Definir tempo de TX / Keep Alive (n = segundos).' },
+  { id: 3035, item: 'Número de emergência', action: 'Definir', command: 'SOSN1#N2#N3#', description: 'Definir até 3 números de emergência.' },
+  { id: 3036, item: 'Sensibilidade acelerômetro', action: 'Definir', command: 'SENSE5', description: 'Sensibilidade 0-10, 0 mais / 10 menos sensível (EN: SENSE5 | CN: ZD5).',
+    presets: [{label:'SENSE5-EN',value:'SENSE5'}, {label:'ZD5-CN',value:'ZD5'}] },
+  { id: 3037, item: 'Alerta ignição/corte', action: 'Ação', command: 'BJ1', description: 'Ativar/Desativar alerta de ignição/corte de alimentação via SMS.',
+    presets: [{label:'BJ1-Ligar',value:'BJ1'}, {label:'BJ0-Desligar',value:'BJ0'}] }
+];
+
+
+const DEFAULT_COMMANDS_E3_4G = [
+  { id: 4001, item: 'Registro de dispositivo', action: 'Ação', command: 'REG000000#', description: 'Registrar o dispositivo.' },
+  { id: 4002, item: 'Resposta de SMS', action: 'Ação', command: 'SMS1', description: 'Ligar/Desligar resposta de SMS.',
+    presets: [{label:'SMS1-Ligar',value:'SMS1'}, {label:'SMS0-Desligar',value:'SMS0'}] },
+  { id: 4003, item: 'APN', action: 'Definir', command: 'APN*SUAAPN*USUÁRIO*SENHA', description: 'Configurar APN, usuário e senha.' },
+  { id: 4004, item: 'IP1', action: 'Definir', command: 'IP1#999.999.999#0000#', description: 'Configurar IP1 e porta.' },
+  { id: 4005, item: 'IP2', action: 'Definir', command: 'IP2#999.999.999#0000#', description: 'Configurar IP2 e porta.' },
+  { id: 4006, item: 'IP', action: 'Consultar', command: 'CXIP', description: 'Verificar endereço de IP.' },
+  { id: 4007, item: 'DNS', action: 'Definir', command: 'DNS#NOME#PORTA#', description: 'Configurar DNS e porta.' },
+  { id: 4008, item: 'DNS', action: 'Consultar', command: 'CXIP', description: 'Verificar DNS.' },
+  { id: 4009, item: 'Modo de economia', action: 'Definir', command: 'SDMS0', description: 'Modo de economia (SDMS0 Desligado | SDMS1 Meia | SDMS2 Máxima).',
+    presets: [{label:'SDMS0-Desligado',value:'SDMS0'}, {label:'SDMS1-Meia',value:'SDMS1'}, {label:'SDMS2-Máxima',value:'SDMS2'}] },
+  { id: 4010, item: 'Fuso horário', action: 'Definir', command: 'TZE0', description: 'Fuso horário (TZE0 Leste | TZW0 Oeste).',
+    presets: [{label:'TZE0-Leste',value:'TZE0'}, {label:'TZW0-Oeste',value:'TZW0'}] },
+  { id: 4011, item: 'Transmissão veículo ligado', action: 'Definir', command: 'HBN', description: 'Intervalo de transmissão quando veículo ligado (5 < n < 65535).' },
+  { id: 4012, item: 'Transmissão veículo desligado', action: 'Definir', command: 'SHBN', description: 'Intervalo de transmissão quando veículo desligado (5 < n < 65535).' },
+  { id: 4013, item: 'Alerta de alta velocidade', action: 'Definir', command: 'SPEEDN', description: 'Configurar alerta de alta velocidade (5 < n < 255).' },
+  { id: 4014, item: 'Alerta de alta velocidade', action: 'Ação', command: 'SPEED0', description: 'Desligar alerta de alta velocidade.' },
+  { id: 4015, item: 'Bloqueio', action: 'Ação', command: 'ENGOFF', description: 'Bloquear/Desbloquear veículo.',
+    presets: [{label:'ENGOFF-Bloquear',value:'ENGOFF'}, {label:'ENGON-Desbloquear',value:'ENGON'}] },
+  { id: 4016, item: 'Entrada 1', action: 'Definir', command: 'MASTER1', description: 'Configurar Entrada 1 (MASTER1 Ignição | SLAVE1 SOS).',
+    presets: [{label:'MASTER1-Ignição',value:'MASTER1'}, {label:'SLAVE1-SOS',value:'SLAVE1'}] },
+  { id: 4017, item: 'Entrada 2', action: 'Definir', command: 'NEGATIVE2', description: 'Configurar Entrada 2 (NEGATIVE2 Módulo | SLAVE2 SOS | MASTER2 Monitora).',
+    presets: [{label:'NEGATIVE2-Módulo',value:'NEGATIVE2'}, {label:'SLAVE2-SOS',value:'SLAVE2'}, {label:'MASTER2-Monitora',value:'MASTER2'}] },
+  { id: 4018, item: 'Posição LBS', action: 'Ação', command: 'LBSON', description: 'Ligar/Desligar posição LBS.',
+    presets: [{label:'LBSON-Ligar',value:'LBSON'}, {label:'LBSOFF-Desligar',value:'LBSOFF'}] },
+  { id: 4019, item: 'Senha do dispositivo', action: 'Definir', command: 'MODIFYPW000000123456', description: 'Configurar senha do dispositivo.' },
+  { id: 4020, item: 'Acelerômetro', action: 'Ação', command: 'ACCELON', description: 'Ligar/Desligar acelerômetro.',
+    presets: [{label:'ACCELON-Ligar',value:'ACCELON'}, {label:'ACCELOFF-Desligar',value:'ACCELOFF'}] },
+  { id: 4021, item: 'Acelerômetro', action: 'Definir', command: 'GSN', description: 'Configurar sensibilidade do acelerômetro (n = 0 a 1000).' },
+  { id: 4022, item: 'Tipo de comunicação', action: 'Definir', command: 'TCP', description: 'Definir comunicação via TCP ou UDP.',
+    presets: [{label:'TCP',value:'TCP'}, {label:'UDP',value:'UDP'}] },
+  { id: 4023, item: 'Protocolo', action: 'Definir', command: 'CHGPROTE3', description: 'Definir protocolo E3 ou GT06.',
+    presets: [{label:'CHGPROTE3-E3',value:'CHGPROTE3'}, {label:'CHGPROTGT06-GT06',value:'CHGPROTGT06'}] },
+  { id: 4024, item: 'Limpar buffer', action: 'Ação', command: 'CLEARBUFFER', description: 'Limpar buffer do dispositivo.' },
+  { id: 4025, item: 'Antifurto', action: 'Ação', command: 'AFON', description: 'Ligar/Desligar antifurto.',
+    presets: [{label:'AFON-Ligar',value:'AFON'}, {label:'AFOFF-Desligar',value:'AFOFF'}] },
+  { id: 4026, item: 'Controle do equipamento', action: 'Ação', command: 'RST', description: 'Restaurar configuração padrão.' },
+  { id: 4027, item: 'Controle do equipamento', action: 'Ação', command: 'RESTART', description: 'Reiniciar equipamento.' },
+  { id: 4028, item: 'Horímetro', action: 'Definir', command: 'HRN', description: 'Configurar horímetro (n = horário inicial).' },
+  { id: 4029, item: 'Horímetro', action: 'Ação', command: 'CLEARHORIMETER', description: 'Resetar horímetro.' },
+  { id: 4030, item: 'Hodômetro', action: 'Definir', command: 'DKN', description: 'Configurar hodômetro (n = valor em KM).' },
+  { id: 4031, item: 'Detecção de curva', action: 'Ação', command: 'TURNDETON', description: 'Ligar/Desligar detecção de curva.',
+    presets: [{label:'TURNDETON-Ligar',value:'TURNDETON'}, {label:'TURNDETOFF-Desligar',value:'TURNDETOFF'}] },
+  { id: 4032, item: 'Keep alive', action: 'Definir', command: 'TXN', description: 'Definir tempo de keep alive (n = tempo em segundos).' },
+  { id: 4033, item: 'Detecção de Jammer', action: 'Definir', command: 'JD1,0', description: 'Detecção de Jammer (JD1,0 GPS e Rede | JD1,1 GPS | JD1,2 Rede).',
+    presets: [{label:'JD1,0-GPS e Rede',value:'JD1,0'}, {label:'JD1,1-GPS',value:'JD1,1'}, {label:'JD1,2-Rede',value:'JD1,2'}] },
+  { id: 4034, item: 'Detecção de Jammer', action: 'Ação', command: 'JD0', description: 'Desligar detecção de Jammer.' },
+  { id: 4035, item: 'Tipo de bloqueio', action: 'Definir', command: 'MODE1', description: 'Tipo de bloqueio (MODE1 Progressivo | MODE2 Instantâneo | MODE3 Inverso).',
+    presets: [{label:'MODE1-Progressivo',value:'MODE1'}, {label:'MODE2-Instantâneo',value:'MODE2'}, {label:'MODE3-Inverso',value:'MODE3'}] },
+  { id: 4036, item: 'Tipo de bloqueio', action: 'Definir', command: 'DC*N1*N2', description: 'Definir progressão do bloqueio.' },
+  { id: 4037, item: 'LED', action: 'Ação', command: 'LEDON', description: 'Ligar/Desligar LED.',
+    presets: [{label:'LEDON-Ligar',value:'LEDON'}, {label:'LEDOFF-Desligar',value:'LEDOFF'}] },
+  { id: 4038, item: 'Ignição virtual', action: 'Ação', command: 'IVON', description: 'Ligar/Desligar ignição virtual.',
+    presets: [{label:'IVON-Ligar',value:'IVON'}, {label:'IVOFF-Desligar',value:'IVOFF'}] },
+  { id: 4039, item: 'Ignição por tensão', action: 'Ação', command: 'VOLTAGEON', description: 'Ligar/Desligar ignição por tensão.',
+    presets: [{label:'VOLTAGEON-Ligar',value:'VOLTAGEON'}, {label:'VOLTAGEOFF-Desligar',value:'VOLTAGEOFF'}] },
+  { id: 4040, item: 'Ignição por tensão', action: 'Definir', command: 'VOLTAGE*T1*T2', description: 'Definir tensão mínima (V1) e máxima (V2).' },
+  { id: 4041, item: 'IMEI', action: 'Consultar', command: 'IMEI', description: 'Verificar IMEI.' },
+  { id: 4042, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'Verificar ICCID.' },
+  { id: 4043, item: 'Posição de LBS', action: 'Consultar', command: 'LBS', description: 'Verificar posição de LBS.' },
+  { id: 4044, item: 'Versão de Firmware', action: 'Consultar', command: 'ET', description: 'Verificar versão de Firmware.' },
+  { id: 4045, item: 'Latitude e longitude', action: 'Consultar', command: 'LOCA', description: 'Verificar latitude e longitude.' },
+  { id: 4046, item: 'Google link', action: 'Consultar', command: 'GOOGLE', description: 'Verificar link do Google com localização.' },
+  { id: 4047, item: 'Status', action: 'Consultar', command: 'STATUS', description: 'Verificar status.' },
+  { id: 4048, item: 'Configuração', action: 'Consultar', command: 'CHECK', description: 'Verificar configuração.' }
+];
+
+
+
+const DEFAULT_COMMANDS_PERSONAL = [
+  { id: 5001, item: 'Registro de dispositivo', action: 'Ação', command: 'REG000000#', description: 'Registrar o dispositivo.' },
+  { id: 5002, item: 'Resposta de SMS', action: 'Ação', command: 'SMS1', description: 'Ligar/Desligar resposta de SMS.',
+    presets: [{label:'SMS1-Ligar',value:'SMS1'}, {label:'SMS0-Desligar',value:'SMS0'}] },
+  { id: 5003, item: 'Idioma de SMS', action: 'Definir', command: 'CN', description: 'Definir idioma de SMS (CN: Chinês | EN: Inglês).',
+    presets: [{label:'CN-Chinês',value:'CN'}, {label:'EN-Inglês',value:'EN'}] },
+  { id: 5004, item: 'APN', action: 'Definir', command: 'APN*SUAAPN*USUARIO*SENHA', description: 'Definir APN, usuário e senha.' },
+  { id: 5005, item: 'IP1', action: 'Definir', command: 'IP1#999.999.999#0000#', description: 'Configurar IP1 e porta.' },
+  { id: 5006, item: 'IP2', action: 'Definir', command: 'IP2#999.999.999#0000#', description: 'Configurar IP2 e porta.' },
+  { id: 5007, item: 'IP', action: 'Consultar', command: 'CXIP', description: 'Consultar endereço de IP.' },
+  { id: 5008, item: 'DNS', action: 'Definir', command: 'DNS#NOME#PORTA#', description: 'Definir DNS e porta.' },
+  { id: 5009, item: 'DNS', action: 'Consultar', command: 'DNS', description: 'Consultar DNS atual.' },
+  { id: 5010, item: 'Fuso horário', action: 'Definir', command: 'TZE0', description: 'Fuso horário (TZE0 Leste | TZW0 Oeste).',
+    presets: [{label:'TZE0-Leste',value:'TZE0'}, {label:'TZW0-Oeste',value:'TZW0'}] },
+  { id: 5011, item: 'Intervalo em movimento', action: 'Definir', command: 'HBN', description: 'Intervalo de transmissão em movimento (5 < n < 65535 segundos).' },
+  { id: 5012, item: 'Intervalo parado', action: 'Definir', command: 'SHBN', description: 'Intervalo de transmissão parado (5 < n < 65535 segundos).' },
+  { id: 5013, item: 'Velocidade limite', action: 'Definir', command: 'SPEEDN', description: 'Definir alerta de alta velocidade (EN: SPEEDN | CN: CSN).',
+    presets: [{label:'SPEEDN-EN',value:'SPEEDN'}, {label:'CSN-CN',value:'CSN'}] },
+  { id: 5014, item: 'Velocidade limite', action: 'Definir', command: 'SPEED0', description: 'Desligar alerta de alta velocidade (EN: SPEED0 | CN: SCN).',
+    presets: [{label:'SPEED0-EN',value:'SPEED0'}, {label:'SCN-CN',value:'SCN'}] },
+  { id: 5015, item: 'Posição LBS', action: 'Ação', command: 'LBSON', description: 'Ligar/Desligar posição LBS.',
+    presets: [{label:'LBSON-Ligar',value:'LBSON'}, {label:'LBSOFF-Desligar',value:'LBSOFF'}] },
+  { id: 5016, item: 'Posição LBS', action: 'Consultar', command: 'LBS', description: 'Consultar posição de LBS (EN: LBS | CN: JZ).',
+    presets: [{label:'LBS-EN',value:'LBS'}, {label:'JZ-CN',value:'JZ'}] },
+  { id: 5017, item: 'Senha do dispositivo', action: 'Definir', command: 'MODIFYPW000000123456', description: 'Configurar senha (EN: MODIFYPW... | CN: XGMM...).',
+    presets: [{label:'MODIFYPW-EN',value:'MODIFYPW000000123456'}, {label:'XGMM-CN',value:'XGMM000000123456'}] },
+  { id: 5018, item: 'Deletar configurações', action: 'Ação', command: 'RST', description: 'Restaurar configuração padrão / Reset (EN: RST | CN: CSH).',
+    presets: [{label:'RST-EN',value:'RST'}, {label:'CSH-CN',value:'CSH'}] },
+  { id: 5019, item: 'Reiniciar dispositivo', action: 'Ação', command: 'RESTART', description: 'Reiniciar dispositivo (EN: RESTART | CN: CQ).',
+    presets: [{label:'RESTART-EN',value:'RESTART'}, {label:'CQ-CN',value:'CQ'}] },
+  { id: 5020, item: 'Hodômetro', action: 'Definir', command: 'DK0', description: 'Configurar hodômetro (n = valor em KM).' },
+  { id: 5021, item: 'Atualização por ângulo', action: 'Ação', command: 'TURNDETON', description: 'Ativar/Desativar atualização de posição por ângulo.',
+    presets: [{label:'TURNDETON-Ativar',value:'TURNDETON'}, {label:'TURNDETOFF-Desativar',value:'TURNDETOFF'}] },
+  { id: 5022, item: 'Keep Alive', action: 'Definir', command: 'TXN', description: 'Configurar tempo Keep Alive / TX (n = tempo em segundos).' },
+  { id: 5023, item: 'Sensibilidade acelerômetro', action: 'Definir', command: 'SENSEN', description: 'Sensibilidade 0-10, 0 mais / 10 menos sensível (EN: SENSEN | CN: ZD=5).',
+    presets: [{label:'SENSEN-EN',value:'SENSEN'}, {label:'ZD=5-CN',value:'ZD=5'}] },
+  { id: 5024, item: 'Alertas SMS', action: 'Ação', command: 'BJ1', description: 'Ativar/Desativar alertas SMS.',
+    presets: [{label:'BJ1-Ativar',value:'BJ1'}, {label:'BJ0-Desativar',value:'BJ0'}] },
+  { id: 5025, item: 'Número de emergência', action: 'Definir', command: 'SOSN1#N2#N3#', description: 'Definir número de emergência (Máx. 10).' },
+  { id: 5026, item: 'Realizar chamada', action: 'Ação', command: 'CALL', description: 'Realizar chamada do dispositivo para número principal.' },
+  { id: 5027, item: 'Permitir chamadas', action: 'Definir', command: 'TEL0', description: 'Permitir chamadas (TEL0 Só principal | TEL1 Todos registrados).',
+    presets: [{label:'TEL0-Principal',value:'TEL0'}, {label:'TEL1-Todos',value:'TEL1'}] },
+  { id: 5028, item: 'Status', action: 'Consultar', command: 'STATUS', description: 'Consultar status do dispositivo.' },
+  { id: 5029, item: 'Atualizar Firmware', action: 'Definir', command: '<EXT87>', description: 'Atualizar firmware do dispositivo.' },
+  { id: 5030, item: 'Verificar configurações', action: 'Consultar', command: 'CHECK', description: 'Verificar configurações do dispositivo (EN: CHECK | CN: ZT).',
+    presets: [{label:'CHECK-EN',value:'CHECK'}, {label:'ZT-CN',value:'ZT'}] },
+  { id: 5031, item: 'Versão de Firmware', action: 'Consultar', command: 'ET', description: 'Consultar versão de firmware.' },
+  { id: 5032, item: 'Posição de GPS', action: 'Consultar', command: 'LOCA', description: 'Consultar posição de GPS (EN: LOCA | CN: DW).',
+    presets: [{label:'LOCA-EN',value:'LOCA'}, {label:'DW-CN',value:'DW'}] },
+  { id: 5033, item: 'IMEI', action: 'Consultar', command: 'IMEI', description: 'Consultar IMEI do dispositivo.' },
+  { id: 5034, item: 'ICCID', action: 'Consultar', command: 'ICCID', description: 'Consultar ICCID do SIM.' },
+  { id: 5035, item: 'Google Link', action: 'Consultar', command: 'GOOGLE', description: 'Consultar link do Google com a localização.' }
+];
+
+
+
+// Mapa de comandos de consulta por modelo (já definido antes)
+const QUERY_COMMANDS = {
+  nb2: ['RINS','RIAP','RIP1','RIP2','RID1','RID2','RCN','RCW','RCE','RCK',
+        'RFSM','RODM','RFA','ROUT','RC','RFV','RFW','RF','RIMEI','ICCID','RCS','RFFMV'],
+  '4g': ['CXIP','IMEI','ICCID','LBS','ET','LOCA','GOOGLE','STATUS','CHECK'],
+  '2g': ['CXIP','DNS','CHECK','ZT','STATUS','GOOGLE','LBS','JZ','IMEI','ICCID','ET','LOCA','DW'],
+  'e3+4g': ['CXIP','IMEI','ICCID','LBS','ET','LOCA','GOOGLE','STATUS','CHECK'],
+  'Long': ['CXIP','DNS','CHECK','ZT','STATUS','GOOGLE','LBS','JZ','IMEI','ICCID','ET','LOCA','DW'],
+  'Personal': ['CXIP','DNS','LBS','JZ','STATUS','CHECK','ZT','ET','LOCA','DW','IMEI','ICCID','GOOGLE']
+};
+
+
+    const STORAGE_KEY = 'bws_multi_commands_v2';
+    const MODEL_KEY = 'bws_current_model';
 
     let commands = loadCommands();
-    let serialPort = null;
-    let serialReader = null;
-    let serialWriter = null;
-    let isConnected = false;
+    let devices = [];
+    let activeTab = 'all';
+    let deviceCounter = 0;
+    let logPaused = false;
+    let pendingLines = 0;
 
     const commandsContainer = document.getElementById('commandsContainer');
     const commandCount = document.getElementById('commandCount');
@@ -360,282 +822,627 @@
     const serialConsole = document.getElementById('serialConsole');
     const hexViewCheckbox = document.getElementById('hexView');
     const addCrLfCheckbox = document.getElementById('addCrLf');
-    const btnConnect = document.getElementById('btnConnect');
-    const btnConnectText = document.getElementById('btnConnectText');
+    const btnAddDevice = document.getElementById('btnAddDevice');
+    const btnReconnectAll = document.getElementById('btnReconnectAll');
+    const connDot = document.getElementById('connDot');
+    const stopBitsSelect = document.getElementById('stopBits');
+    const modelBadge = document.getElementById('modelBadge');
+    const deviceListEl = document.getElementById('deviceList');
+    const terminalTabsEl = document.getElementById('terminalTabs');
+    const deviceCountBadge = document.getElementById('deviceCountBadge');
+    const broadcastCheckbox = document.getElementById('broadcastMode');
+    const modelSelect = document.getElementById('modelSelect');
+
+    function deepClone(arr) { return JSON.parse(JSON.stringify(arr)); }
 
     function loadCommands() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (err) {
-        console.error('Erro ao ler localStorage:', err);
-      }
-      return JSON.parse(JSON.stringify(DEFAULT_COMMANDS));
+        if (saved) { const p = JSON.parse(saved); if (Array.isArray(p)) return p; }
+      } catch (_) {}
+      return deepClone(DEFAULT_COMMANDS_NB2);
     }
-
     function saveCommands() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(commands));
-      } catch (err) {
-        console.error('Erro ao salvar no localStorage:', err);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(commands)); } catch (_) {}
+    }
+    function setModel(model) {
+      try { localStorage.setItem(MODEL_KEY, model); } catch (_) {}
+      if (model === '4g') {
+        if (stopBitsSelect) stopBitsSelect.value = '1';
+        if (modelBadge) {
+          modelBadge.textContent = '115200 • 8N1';
+          modelBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30';
+        }
+      } else if (model === '2g'){
+        if (stopBitsSelect) stopBitsSelect.value = '1';
+        if (modelBadge) {
+          modelBadge.textContent = '115200 • 8N1';
+          modelBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30';
+        }
+
+      }else if (model === 'Long'){
+        if (stopBitsSelect) stopBitsSelect.value = '1';
+        if (modelBadge) {
+          modelBadge.textContent = '115200 • 8N1';
+          modelBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30';
+        }
+
+      }else if (model === 'e3+4g'){
+        if (stopBitsSelect) stopBitsSelect.value = '1';
+        if (modelBadge) {
+          modelBadge.textContent = '115200 • 8N1';
+          modelBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30';
+        }
+
+      }else if (model === 'Personal'){
+        if (stopBitsSelect) stopBitsSelect.value = '1';
+        if (modelBadge) {
+          modelBadge.textContent = '115200 • 8N1';
+          modelBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30';
+        }
+
+      }
+      
+      else {
+        if (stopBitsSelect) stopBitsSelect.value = '2';
+        if (modelBadge) {
+          modelBadge.textContent = '115200 • 8N2';
+          modelBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
       }
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const colors = {
-        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-        info: 'bg-slate-900/95 border-blue-500/50 text-slate-100'
-      };
+    function showToast(msg, type='info') {
+      const c = document.getElementById('toastContainer');
+      const colors = { success:'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                       error:'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                       info:'bg-slate-900/95 border-blue-500/50 text-slate-100' };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3000);
-    }
-
-    function toHexString(uint8Array) {
-      return Array.from(uint8Array)
-        .map(b => b.toString(16).padStart(2, '0').toUpperCase())
-        .join(' ');
-    }
-
-    function appendLog(direction, text, rawBytes = null) {
-      const now = new Date();
-      const ts = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
-      const row = document.createElement('div');
-      row.className = 'break-all border-b border-slate-900/80 pb-1';
-
-      let badgeClass = 'text-slate-400';
-      if (direction === 'TX') badgeClass = 'text-blue-400 font-semibold';
-      if (direction === 'TX-SIM') badgeClass = 'text-amber-400 font-semibold';
-      if (direction === 'RX') badgeClass = 'text-emerald-400 font-semibold';
-      if (direction === 'ERR') badgeClass = 'text-rose-400 font-semibold';
-
-      let displayContent = text;
-      if (hexViewCheckbox.checked && rawBytes) {
-        displayContent = toHexString(rawBytes);
-      } else {
-        displayContent = text.replace(/\r/g, '\\r').replace(/\n/g, '\\n');
-      }
-
-      row.innerHTML = `<span class="text-slate-600">[${ts}]</span> <span class="${badgeClass}">${direction}:</span> <span class="text-slate-200">${escapeHtml(displayContent)}</span>`;
-      serialConsole.appendChild(row);
-      serialConsole.scrollTop = serialConsole.scrollHeight;
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium transition-all duration-300 ${colors[type]||colors.info}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 3000);
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function toHexString(u8) {
+      return Array.from(u8).map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
     }
 
-    function copyToClipboard(text) {
-      const tempInput = document.createElement('textarea');
-      tempInput.value = text;
-      tempInput.style.position = 'fixed';
-      tempInput.style.opacity = '0';
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Copiado: ${text.replace(/\r\n/g, ' [CRLF]')}`, 'success');
-      } catch (err) {
-        showToast('Não foi possível copiar o comando.', 'error');
+    function getSerialOptions() {
+      const baudRate = parseInt(document.getElementById('baudRate').value, 10) || 115200;
+      const dataBits = parseInt(document.getElementById('dataBits').value, 10) || 8;
+      const stopBits = parseInt(stopBitsSelect.value, 10) || 2;
+      const parity = document.getElementById('parity').value || 'none';
+      return { baudRate, dataBits, stopBits, parity, flowControl: 'none' };
+    }
+
+    function deviceLabelBase() {
+      deviceCounter++;
+      return 'DEV-' + deviceCounter;
+    }
+
+    function isNearBottom(el, threshold = 40) {
+      return (el.scrollHeight - el.scrollTop - el.clientHeight) < threshold;
+    }
+
+    function updatePauseBanner() {
+      const banner = document.getElementById('pauseBanner');
+      const countEl = document.getElementById('pausePendingCount');
+      if (!banner) return;
+      if (logPaused) {
+        banner.classList.remove('hidden');
+        if (countEl) countEl.textContent = pendingLines;
+      } else {
+        banner.classList.add('hidden');
+        pendingLines = 0;
       }
-      document.body.removeChild(tempInput);
+    }
+
+    function togglePauseLog() {
+      logPaused = !logPaused;
+      const btn = document.getElementById('btnPauseLog');
+      if (btn) {
+        btn.textContent = logPaused ? '▶ Retomar' : '⏸ Pausar';
+        btn.classList.toggle('bg-amber-600/30', logPaused);
+        btn.classList.toggle('text-amber-200', logPaused);
+        btn.classList.toggle('border-amber-500/50', logPaused);
+      }
+      updatePauseBanner();
+      if (!logPaused) {
+        renderLogToConsole();
+        showToast('Terminal retomado.', 'info');
+      } else {
+        showToast('Terminal pausado. Logs continuam sendo gravados no buffer.', 'info');
+      }
+    }
+
+    function appendDeviceLog(device, direction, text, rawBytes=null) {
+      const now = new Date();
+      const ts = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3,'0');
+      const prefix = device ? `[${device.label}] ` : '';
+      device.log.push({ ts, direction, text, rawBytes, prefix });
+      if (device.log.length > 1000) device.log.shift();
+
+      if (logPaused) {
+        pendingLines++;
+        updatePauseBanner();
+        return;
+      }
+
+      if (activeTab === 'all' || activeTab === device.id) {
+        renderLogToConsole();
+      }
+    }
+
+    function appendSystemLog(text) {
+      const now = new Date();
+      const ts = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3,'0');
+      const globalRow = document.createElement('div');
+      globalRow.className = 'break-all border-b border-slate-900/80 pb-1 text-slate-400';
+      globalRow.innerHTML = `<span class="text-slate-600">[${ts}]</span> <span class="font-semibold">SYS:</span> <span>${escapeHtml(text)}</span>`;
+      serialConsole.appendChild(globalRow);
+      serialConsole.scrollTop = serialConsole.scrollHeight;
+    }
+
+    function renderLogToConsole() {
+      serialConsole.innerHTML = '';
+      if (activeTab === 'all') {
+        const allEntries = [];
+        devices.forEach(d => {
+          d.log.forEach(e => allEntries.push({...e, deviceLabel: d.label}));
+        });
+        allEntries.sort((a,b) => a.ts.localeCompare(b.ts));
+        allEntries.forEach(e => {
+          const row = document.createElement('div');
+          row.className = 'break-all border-b border-slate-900/80 pb-1';
+          let badge = 'text-slate-400';
+          if (e.direction==='TX') badge='text-blue-400 font-semibold';
+          if (e.direction==='TX-SIM') badge='text-amber-400 font-semibold';
+          if (e.direction==='RX') badge='text-emerald-400 font-semibold';
+          if (e.direction==='ERR') badge='text-rose-400 font-semibold';
+          if (e.direction==='SYS') badge='text-slate-400 font-semibold';
+          const content = hexViewCheckbox.checked && e.rawBytes
+            ? toHexString(e.rawBytes)
+            : e.text.replace(/\r/g,'\\r').replace(/\n/g,'\\n');
+          row.innerHTML = `<span class="text-slate-600">[${e.ts}]</span> <span class="text-purple-400">${escapeHtml(e.deviceLabel||'')}</span> <span class="${badge}">${e.direction}:</span> <span class="text-slate-200">${escapeHtml(content)}</span>`;
+          serialConsole.appendChild(row);
+        });
+      } else {
+        const d = devices.find(x => x.id === activeTab);
+        if (!d) return;
+        d.log.forEach(e => {
+          const row = document.createElement('div');
+          row.className = 'break-all border-b border-slate-900/80 pb-1';
+          let badge = 'text-slate-400';
+          if (e.direction==='TX') badge='text-blue-400 font-semibold';
+          if (e.direction==='TX-SIM') badge='text-amber-400 font-semibold';
+          if (e.direction==='RX') badge='text-emerald-400 font-semibold';
+          if (e.direction==='ERR') badge='text-rose-400 font-semibold';
+          if (e.direction==='SYS') badge='text-slate-400 font-semibold';
+          const content = hexViewCheckbox.checked && e.rawBytes
+            ? toHexString(e.rawBytes)
+            : e.text.replace(/\r/g,'\\r').replace(/\n/g,'\\n');
+          row.innerHTML = `<span class="text-slate-600">[${e.ts}]</span> <span class="${badge}">${e.direction}:</span> <span class="text-slate-200">${escapeHtml(content)}</span>`;
+          serialConsole.appendChild(row);
+        });
+      }
+      if (!logPaused && isNearBottom(serialConsole)) {
+        serialConsole.scrollTop = serialConsole.scrollHeight;
+      }
+    }
+
+    function renderDeviceList() {
+      deviceCountBadge.textContent = `${devices.length} dispositivo${devices.length!==1?'s':''}`;
+      if (devices.length === 0) {
+        deviceListEl.innerHTML = '<div class="text-xs text-slate-500 text-center py-3">Nenhum dispositivo conectado. Clique em "Adicionar Dispositivo".</div>';
+        return;
+      }
+      deviceListEl.innerHTML = '';
+      devices.forEach(d => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5';
+        const dotClass = d.isConnected ? 'bg-emerald-400' : (d.isReconnecting ? 'bg-amber-400 animate-pulse' : 'bg-rose-400');
+        item.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full ${dotClass} shrink-0"></span>
+            <span class="text-xs font-mono text-slate-200 truncate">${escapeHtml(d.label)}</span>
+            <span class="text-[10px] text-slate-500">${d.isConnected ? 'conectado' : 'offline'}</span>
+          </div>
+          <button data-id="${d.id}" class="close-device text-slate-500 hover:text-rose-400 text-xs px-1 cursor-pointer">✕</button>
+        `;
+        item.querySelector('.close-device').addEventListener('click', () => disconnectDevice(d.id));
+        deviceListEl.appendChild(item);
+      });
+    }
+
+    function renderTabs() {
+      const tabs = ['all', ...devices.map(d => d.id)];
+      terminalTabsEl.innerHTML = '';
+      tabs.forEach(tabId => {
+        const isAll = tabId === 'all';
+        const d = isAll ? null : devices.find(x => x.id === tabId);
+        const label = isAll ? 'Todos' : (d ? d.label : '?');
+        const btn = document.createElement('button');
+        btn.dataset.tab = tabId;
+        btn.className = `tab-btn text-[11px] font-mono px-3 py-1.5 rounded-t-md border border-b-0 cursor-pointer transition whitespace-nowrap ${activeTab===tabId?'tab-active':'tab-inactive'}`;
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          activeTab = tabId;
+          renderTabs();
+          renderLogToConsole();
+        });
+        terminalTabsEl.appendChild(btn);
+      });
+    }
+
+    function updateConnDot() {
+      const anyConnected = devices.some(d => d.isConnected);
+      connDot.className = anyConnected ? 'w-2.5 h-2.5 rounded-full bg-emerald-400' : 'w-2.5 h-2.5 rounded-full bg-amber-400';
+    }
+
+    async function addDevice() {
+      if (!('serial' in navigator)) {
+        document.getElementById('serialBanner').classList.remove('hidden');
+        showToast('Web Serial API não suportada. Use Chrome/Edge.', 'error');
+        return;
+      }
+      try {
+        const port = await navigator.serial.requestPort();
+        const opts = getSerialOptions();
+        await port.open(opts);
+
+        try {
+          if (port.readable) {
+            const tempReader = port.readable.getReader();
+            await Promise.race([
+              (async()=>{ while(true){ const {done} = await tempReader.read(); if(done) break; } })(),
+              new Promise(r=>setTimeout(r,80))
+            ]);
+            try { tempReader.releaseLock(); } catch(_) {}
+          }
+        } catch(_) {}
+
+        const writer = port.writable.getWriter();
+        const device = {
+          id: 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2,6),
+          label: deviceLabelBase(),
+          port, writer, reader: null,
+          isConnected: true,
+          isReconnecting: false,
+          log: []
+        };
+        devices.push(device);
+        renderDeviceList();
+        renderTabs();
+        updateConnDot();
+
+        appendDeviceLog(device, 'SYS', `Porta aberta (${opts.baudRate} baud, ${opts.dataBits}N${opts.stopBits}, Parity: ${opts.parity}).`);
+        showToast(`${device.label} conectado em ${opts.baudRate} baud`, 'success');
+
+        identifyDevice(device);
+        readLoop(device);
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          showToast(`Erro ao abrir porta: ${err.message}`, 'error');
+        }
+      }
+    }
+
+
+
+async function identifyDevice(device) {
+  appendDeviceLog(device, 'SYS', 'Detectando modelo via RFW e ET...');
+
+  let rfwResp = null;
+  let etResp = null;
+
+  // 1) RFW
+  {
+    const startIdx = device.log.length;
+    const payload = 'RFW\r\n';
+    const bytes = new TextEncoder().encode(payload);
+    await device.writer.write(bytes);
+    appendDeviceLog(device, 'TX', payload, bytes);
+    rfwResp = await waitForAnyResponse(device, 1500, startIdx);
+    if (rfwResp) appendDeviceLog(device, 'SYS', `RFW respondeu: ${rfwResp}`);
+  }
+
+  // 2) ET (sempre, independente do RFW)
+  {
+    const startIdx = device.log.length;
+    const payload = 'ET\r\n';
+    const bytes = new TextEncoder().encode(payload);
+    await device.writer.write(bytes);
+    appendDeviceLog(device, 'TX', payload, bytes);
+    etResp = await waitForAnyResponse(device, 1500, startIdx);
+    if (etResp) appendDeviceLog(device, 'SYS', `ET respondeu: ${etResp}`);
+  }
+
+  // 3) Decide: se RFW ou ET contiver "NB" → NB2; senão → não-NB2
+  const rfwHasNB = !!(rfwResp && /NB/i.test(rfwResp));
+  const etHasNB  = !!(etResp  && /NB/i.test(etResp));
+  const isNB2 = rfwHasNB || etHasNB;
+
+  if (isNB2) {
+    appendDeviceLog(device, 'SYS', `Modelo: NB2 (${rfwHasNB ? 'RFW' : 'ET'} contém "NB")`);
+  } else {
+    appendDeviceLog(device, 'SYS', 'Modelo: NÃO-NB2 (RFW/ET sem "NB" ou sem resposta)');
+  }
+
+  // 3.5) Grava o modelo detectado no dispositivo (usado pelo export)
+  device.detectedModel = isNB2 ? 'nb2' : (() => {
+    const txt = ((rfwResp || '') + ' ' + (etResp || '')).toUpperCase();
+    if (txt.includes('E3') && txt.includes('4G')) return 'e3+4g';
+    if (txt.includes('E3') && txt.includes('2G')) return '2g';
+    if (txt.includes('LONG')) return 'Long';
+    if (txt.includes('PERSONAL')) return 'Personal';
+    if (txt.includes('4G')) return '4g';
+    if (txt.includes('2G')) return '2g';
+    return '4g';
+  })();
+  appendDeviceLog(device, 'SYS', `Modelo salvo: ${device.detectedModel}`);
+
+  // 4) Envia o comando de identificação
+  const tries = isNB2 ? ['RINS'] : ['IMEI', 'RIMEI'];
+  appendDeviceLog(device, 'SYS', `Comandos de identificação: ${tries.join(', ')}`);
+
+  for (const cmd of tries) {
+    const startIdx = device.log.length;
+    const payload = cmd + '\r\n';
+    const bytes = new TextEncoder().encode(payload);
+    await device.writer.write(bytes);
+    appendDeviceLog(device, 'TX', payload, bytes);
+    const label = await waitForResponse(device, 1500, cmd, startIdx);
+    if (label) {
+      device.label = label;
+      renderDeviceList();
+      renderTabs();
+      appendDeviceLog(device, 'SYS', `Label definido: ${label}`);
+      return;
+    }
+  }
+  appendDeviceLog(device, 'SYS', 'Nenhuma resposta válida — label genérico mantido.');
+}
+
+
+function waitForAnyResponse(device, timeoutMs, startIndex) {
+  return new Promise(resolve => {
+    const start = Date.now();
+    const check = () => {
+      let buffer = '';
+      for (let i = startIndex; i < device.log.length; i++) {
+        const e = device.log[i];
+        if (e.direction === 'RX') {
+          buffer += e.text;
+          // Corta no primeiro \r\n (fim da resposta)
+          const idx = buffer.indexOf('\n');
+          if (idx >= 0) {
+            const line = buffer.slice(0, idx).replace(/\r/g, '').trim();
+            if (line.length >= 2) { resolve(line); return; }
+          }
+        }
+      }
+      if (Date.now() - start > timeoutMs) { resolve(null); return; }
+      setTimeout(check, 50);
+    };
+    check();
+  });
+}
+
+function waitForResponse(device, timeoutMs, sentCmd, startIndex) {
+  return new Promise(resolve => {
+    const start = Date.now();
+    const check = () => {
+      let buffer = '';
+      for (let i = startIndex; i < device.log.length; i++) {
+        const e = device.log[i];
+        if (e.direction === 'RX') {
+          buffer += e.text;
+          // Corta no primeiro \r\n
+          const idx = buffer.indexOf('\n');
+          if (idx >= 0) {
+            const line = buffer.slice(0, idx).replace(/\r/g, '').trim();
+            if (line.length > 0) {
+              // 1) Prefixo explícito
+              const m = line.match(/(?:SN|IMEI|SERIAL|RINS)[=:\s]*([A-Za-z0-9]+)/i);
+              if (m && m[1].length >= 4) { resolve(m[1]); return; }
+
+              // 2) RINS → hex puro
+              if (sentCmd === 'RINS') {
+                const hex = line.replace(/\s+/g, '').match(/^([A-Fa-f0-9]{4,})$/);
+                if (hex) { resolve(hex[1]); return; }
+              }
+
+              // 3) IMEI / RIMEI → somente dígitos
+              if (sentCmd === 'IMEI' || sentCmd === 'RIMEI') {
+                const digits = line.replace(/\s+/g, '').match(/^(\d{10,20})$/);
+                if (digits) { resolve(digits[1]); return; }
+              }
+            }
+          }
+        }
+      }
+      if (Date.now() - start > timeoutMs) { resolve(null); return; }
+      setTimeout(check, 50);
+    };
+    check();
+  });
+}
+
+
+
+    async function disconnectDevice(deviceId) {
+      const idx = devices.findIndex(d => d.id === deviceId);
+      if (idx === -1) return;
+      const device = devices[idx];
+      device.isConnected = false;
+
+      try { if (device.reader) { await device.reader.cancel(); } } catch(_) {}
+      await new Promise(r=>setTimeout(r,150));
+      try { if (device.writer) { device.writer.releaseLock(); } } catch(_) {}
+      try { await Promise.race([device.port.close(), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),3000))]); } catch(_) {}
+
+      devices.splice(idx, 1);
+      if (activeTab === deviceId) activeTab = 'all';
+      renderDeviceList();
+      renderTabs();
+      renderLogToConsole();
+      updateConnDot();
+      showToast(`${device.label} desconectado.`, 'info');
+    }
+
+
+    async function readLoop(device) {
+  const decoder = new TextDecoder('utf-8', { fatal: false });
+  let rxBuffer = '';
+  let rxTimer = null;
+
+  const flushRx = () => {
+    if (rxBuffer.length > 0) {
+      const text = rxBuffer;
+      rxBuffer = '';
+      const hasCorruption = /\uFFFD/.test(text) || /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(text);
+      if (hasCorruption) {
+        appendDeviceLog(device, 'RX', `[AVISO] bytes inválidos. HEX:`, new TextEncoder().encode(text));
+      } else {
+        appendDeviceLog(device, 'RX', text);
+      }
+    }
+    if (rxTimer) { clearTimeout(rxTimer); rxTimer = null; }
+  };
+
+  while (device.isConnected && device.port && device.port.readable) {
+    try {
+      device.reader = device.port.readable.getReader();
+      while (true) {
+        const { value, done } = await device.reader.read();
+        if (done) break;
+        if (value && value.length > 0) {
+          const text = decoder.decode(value, { stream: true });
+          rxBuffer += text;
+
+          // Se já tem \n, flush imediato (linha completa)
+          if (rxBuffer.includes('\n')) {
+            flushRx();
+          } else {
+            // Senão, agenda flush em 80 ms (caso o resto não chegue)
+            if (rxTimer) clearTimeout(rxTimer);
+            rxTimer = setTimeout(flushRx, 80);
+          }
+        }
+      }
+    } catch (err) {
+      if (device.isConnected) {
+        appendDeviceLog(device, 'ERR', `Erro leitura: ${err.message}`);
+        if (!device.isReconnecting) {
+          device.isReconnecting = true;
+          renderDeviceList();
+          appendDeviceLog(device, 'SYS', 'Tentando reconectar...');
+          try {
+            await new Promise(r=>setTimeout(r,300));
+            await disconnectDeviceSilent(device);
+            await new Promise(r=>setTimeout(r,300));
+            await reconnectDevice(device);
+          } catch (e) {
+            appendDeviceLog(device, 'ERR', `Reconexão falhou: ${e.message}`);
+          } finally {
+            device.isReconnecting = false;
+            renderDeviceList();
+          }
+        }
+      }
+    } finally {
+      flushRx(); // flush do que sobrou antes de sair
+      if (device.reader) { try { device.reader.releaseLock(); } catch(_) {} device.reader = null; }
+    }
+  }
+}
+
+    async function disconnectDeviceSilent(device) {
+      try { if (device.reader) await device.reader.cancel(); } catch(_) {}
+      await new Promise(r=>setTimeout(r,150));
+      try { if (device.writer) device.writer.releaseLock(); } catch(_) {}
+      try { await device.port.close(); } catch(_) {}
+      device.writer = null;
+      device.isConnected = false;
+    }
+
+    async function reconnectDevice(device) {
+      const opts = getSerialOptions();
+      await device.port.open(opts);
+      device.writer = device.port.writable.getWriter();
+      device.isConnected = true;
+      appendDeviceLog(device, 'SYS', 'Reconectado.');
+      showToast(`${device.label} reconectado.`, 'success');
+    }
+
+    async function reconnectAll() {
+      if (!('serial' in navigator)) return;
+      try {
+        const ports = await navigator.serial.getPorts();
+        if (ports.length === 0) {
+          showToast('Nenhuma porta autorizada anteriormente.', 'info');
+          return;
+        }
+        showToast(`${ports.length} porta(s) autorizada(s). Implementação de reabertura múltipla requer refinamento.`, 'info');
+      } catch (err) {
+        showToast(`Erro: ${err.message}`, 'error');
+      }
     }
 
     async function sendCommand(rawCommand) {
       const cleanCmd = String(rawCommand || '').trim();
-      if (!cleanCmd) {
-        showToast('Digite ou preencha um comando antes de enviar.', 'error');
-        return;
-      }
+      if (!cleanCmd) { showToast('Digite um comando antes de enviar.', 'error'); return; }
+      if (devices.length === 0) { showToast('Nenhum dispositivo conectado.', 'error'); return; }
 
       const suffix = addCrLfCheckbox.checked ? '\r\n' : '';
       const payload = cleanCmd + suffix;
-      const encoder = new TextEncoder();
-      const bytes = encoder.encode(payload);
+      const bytes = new TextEncoder().encode(payload);
+      const broadcast = broadcastCheckbox.checked;
 
-      if (isConnected && serialWriter) {
+      const targets = broadcast
+        ? devices.filter(d => d.isConnected)
+        : (activeTab === 'all' ? devices.filter(d => d.isConnected) : devices.filter(d => d.id === activeTab && d.isConnected));
+
+      if (targets.length === 0) { showToast('Nenhum dispositivo alvo disponível.', 'error'); return; }
+
+      for (const device of targets) {
         try {
-          await serialWriter.write(bytes);
-          appendLog('TX', payload, bytes);
+          await device.writer.write(bytes);
+          appendDeviceLog(device, 'TX', payload, bytes);
         } catch (err) {
-          appendLog('ERR', `Falha ao transmitir: ${err.message}`);
-          showToast('Erro ao enviar pela porta serial.', 'error');
-        }
-      } else {
-        appendLog('TX-SIM', payload, bytes);
-        showToast(`Simulado (sem porta aberta): ${cleanCmd}`, 'info');
-      }
-    }
-
-    function updateConnectionUI(connected) {
-      isConnected = connected;
-      const mobileBadge = document.getElementById('statusBadgeMobile');
-      const mobileText = document.getElementById('statusTextMobile');
-      const desktopBadge = document.getElementById('statusBadgeDesktop');
-      const desktopText = document.getElementById('statusTextDesktop');
-
-      if (connected) {
-        btnConnect.classList.remove('bg-blue-600', 'hover:bg-blue-500');
-        btnConnect.classList.add('bg-rose-600', 'hover:bg-rose-500');
-        btnConnectText.textContent = 'Desconectar';
-
-        mobileBadge.className = 'lg:hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        mobileText.textContent = 'Conectado';
-
-        desktopBadge.className = 'hidden lg:flex items-center gap-1.5 px-3 py-2 mt-4 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        desktopText.textContent = 'Porta COM Aberta';
-      } else {
-        btnConnect.classList.remove('bg-rose-600', 'hover:bg-rose-500');
-        btnConnect.classList.add('bg-blue-600', 'hover:bg-blue-500');
-        btnConnectText.textContent = 'Conectar COM';
-
-        mobileBadge.className = 'lg:hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        mobileText.textContent = 'Modo Simulação';
-
-        desktopBadge.className = 'hidden lg:flex items-center gap-1.5 px-3 py-2 mt-4 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        desktopText.textContent = 'Simulação / Mobile';
-      }
-    }
-
-    async function toggleSerialConnection() {
-      if (isConnected) {
-        await disconnectSerial();
-        return;
-      }
-
-      if (!('serial' in navigator)) {
-        document.getElementById('serialBanner').classList.remove('hidden');
-        showToast('Web Serial API não suportada neste navegador. Use o botão Copiar ou Chrome/Edge.', 'error');
-        return;
-      }
-
-      try {
-        const baudRate = parseInt(document.getElementById('baudRate').value, 10) || 115200;
-        const dataBits = parseInt(document.getElementById('dataBits').value, 10) || 8;
-        const stopBits = parseInt(document.getElementById('stopBits').value, 10) || 2;
-        const parity = document.getElementById('parity').value || 'none';
-
-        serialPort = await navigator.serial.requestPort();
-        await serialPort.open({ baudRate, dataBits, stopBits, parity, flowControl: 'none' });
-
-        serialWriter = serialPort.writable.getWriter();
-        updateConnectionUI(true);
-        appendLog('SYS', `Porta aberta (${baudRate} baud, ${dataBits}N${stopBits}, Parity: ${parity}).`);
-        showToast(`Conectado em ${baudRate} baud • ${dataBits}N${stopBits}`, 'success');
-
-        readSerialLoop();
-      } catch (err) {
-        if (err.name !== 'NotFoundError') {
-          appendLog('ERR', `Erro ao abrir porta: ${err.message}`);
-          showToast(`Erro ao conectar: ${err.message}`, 'error');
+          appendDeviceLog(device, 'ERR', `Falha TX: ${err.message}`);
         }
       }
-    }
-
-    async function readSerialLoop() {
-      const decoder = new TextDecoder();
-      while (serialPort && serialPort.readable && isConnected) {
-        try {
-          serialReader = serialPort.readable.getReader();
-          while (true) {
-            const { value, done } = await serialReader.read();
-            if (done) break;
-            if (value) {
-              const text = decoder.decode(value, { stream: true });
-              appendLog('RX', text, value);
-            }
-          }
-        } catch (err) {
-          if (isConnected) {
-            appendLog('ERR', `Erro de leitura serial: ${err.message}`);
-          }
-        } finally {
-          if (serialReader) {
-            serialReader.releaseLock();
-            serialReader = null;
-          }
-        }
-      }
-    }
-
-    async function disconnectSerial() {
-      isConnected = false;
-      try {
-        if (serialReader) await serialReader.cancel();
-        if (serialWriter) { serialWriter.releaseLock(); serialWriter = null; }
-        if (serialPort) { await serialPort.close(); serialPort = null; }
-      } catch (err) {
-        console.error('Erro ao fechar porta:', err);
-      }
-      updateConnectionUI(false);
-      appendLog('SYS', 'Porta serial desconectada.');
-      showToast('Porta serial desconectada.', 'info');
+      if (broadcast) showToast(`Broadcast enviado para ${targets.length} dispositivo(s).`, 'success');
     }
 
     function renderCommands() {
       const query = searchInput.value.trim().toLowerCase();
       const actionFilter = filterAction.value;
-
       const filtered = commands.filter(cmd => {
-        const matchesAction = actionFilter === 'ALL' || cmd.action.toLowerCase() === actionFilter.toLowerCase();
-        const matchesQuery =
-          !query ||
-          cmd.item.toLowerCase().includes(query) ||
-          cmd.command.toLowerCase().includes(query) ||
-          cmd.description.toLowerCase().includes(query);
-        return matchesAction && matchesQuery;
+        const mA = actionFilter === 'ALL' || cmd.action.toLowerCase() === actionFilter.toLowerCase();
+        const mQ = !query || cmd.item.toLowerCase().includes(query) || cmd.command.toLowerCase().includes(query) || cmd.description.toLowerCase().includes(query);
+        return mA && mQ;
       });
-
-      commandCount.textContent = `${filtered.length} de ${commands.length} comandos exibidos`;
+      commandCount.textContent = `${filtered.length} de ${commands.length} comandos`;
       commandsContainer.innerHTML = '';
-
       if (filtered.length === 0) {
-        commandsContainer.innerHTML = `
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-sm text-slate-400">
-            Nenhum comando encontrado para o filtro atual.
-          </div>
-        `;
+        commandsContainer.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-sm text-slate-400">Nenhum comando encontrado.</div>';
         return;
       }
-
       filtered.forEach(cmd => {
-        const badgeStyles = {
-          'Definir': 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-          'Consultar': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-          'Ação': 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-        };
+        const badgeStyles = { 'Definir':'bg-blue-500/15 text-blue-300 border-blue-500/30', 'Consultar':'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', 'Ação':'bg-amber-500/15 text-amber-300 border-amber-500/30' };
         const badgeClass = badgeStyles[cmd.action] || 'bg-slate-800 text-slate-300 border-slate-700';
-
         const card = document.createElement('div');
-        card.className = 'bg-slate-900 hover:bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-xl p-3 transition flex flex-col gap-2.5';
-
+        card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5';
         let presetsHtml = '';
         if (Array.isArray(cmd.presets) && cmd.presets.length > 0) {
-          presetsHtml = `
-            <div class="flex flex-wrap gap-1.5">
-              ${cmd.presets.map(p => `
-                <button type="button" data-preset="${escapeHtml(p.value)}"
-                  class="preset-btn text-[11px] font-mono px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer transition">
-                  ${escapeHtml(p.label)}
-                </button>
-              `).join('')}
-            </div>
-          `;
+          presetsHtml = `<div class="flex flex-wrap gap-1.5">${cmd.presets.map(p => `<button type="button" data-preset="${escapeHtml(p.value)}" class="preset-btn text-[11px] font-mono px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer transition">${escapeHtml(p.label)}</button>`).join('')}</div>`;
         }
-
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -643,182 +1450,105 @@
                 <span class="font-semibold text-sm text-white">${escapeHtml(cmd.item)}</span>
                 <span class="px-2 py-0.5 text-[11px] font-medium rounded-md border ${badgeClass}">${escapeHtml(cmd.action)}</span>
               </div>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${escapeHtml(cmd.description)}</p>
+              <p class="text-xs text-slate-400 mt-1">${escapeHtml(cmd.description)}</p>
             </div>
-            <button type="button" title="Remover comando" class="delete-btn text-slate-600 hover:text-rose-400 p-1 rounded transition cursor-pointer shrink-0">
-              ✕
-            </button>
+            <button type="button" class="delete-btn text-slate-600 hover:text-rose-400 p-1 cursor-pointer shrink-0">✕</button>
           </div>
-
           ${presetsHtml}
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <input type="text" value="${escapeHtml(cmd.command)}" aria-label="Comando ${escapeHtml(cmd.item)}"
-              class="cmd-input flex-1 bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-emerald-300 focus:outline-none" />
-
-            <div class="flex items-center gap-2">
-              <button type="button" class="copy-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                <span>Copiar</span>
-              </button>
-
-              <button type="button" class="send-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm cursor-pointer transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                </svg>
-                <span>Enviar</span>
-              </button>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" value="${escapeHtml(cmd.command)}" class="cmd-input flex-1 bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-emerald-300 focus:outline-none" />
+            <div class="flex gap-2">
+              <button type="button" class="copy-btn flex-1 inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer transition">Copiar</button>
+              <button type="button" class="send-btn flex-1 inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer transition">Enviar</button>
             </div>
           </div>
         `;
-
         const inputEl = card.querySelector('.cmd-input');
-
-        inputEl.addEventListener('input', () => {
-          cmd.command = inputEl.value;
-          saveCommands();
-        });
-
-        card.querySelectorAll('.preset-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            inputEl.value = btn.dataset.preset;
-            cmd.command = inputEl.value;
-            saveCommands();
-          });
-        });
-
+        inputEl.addEventListener('input', () => { cmd.command = inputEl.value; saveCommands(); });
+        card.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => { inputEl.value = btn.dataset.preset; cmd.command = inputEl.value; saveCommands(); }));
         card.querySelector('.copy-btn').addEventListener('click', () => {
-          const textToCopy = inputEl.value.trim() + (addCrLfCheckbox.checked ? '\r\n' : '');
-          copyToClipboard(textToCopy);
+          const txt = inputEl.value.trim() + (addCrLfCheckbox.checked ? '\r\n' : '');
+          const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+          try { document.execCommand('copy'); showToast('Copiado.', 'success'); } catch(_) { showToast('Falha ao copiar.', 'error'); }
+          document.body.removeChild(t);
         });
-
-        card.querySelector('.send-btn').addEventListener('click', () => {
-          sendCommand(inputEl.value);
-        });
-
+        card.querySelector('.send-btn').addEventListener('click', () => sendCommand(inputEl.value));
         card.querySelector('.delete-btn').addEventListener('click', () => {
-          commands = commands.filter(item => item.id !== cmd.id);
-          saveCommands();
-          renderCommands();
-          showToast(`Comando "${cmd.item}" removido.`, 'info');
+          commands = commands.filter(i => i.id !== cmd.id); saveCommands(); renderCommands(); showToast('Removido.', 'info');
         });
-
         commandsContainer.appendChild(card);
       });
     }
 
     function parseCsvText(csvText) {
-      const lines = csvText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
-      if (lines.length === 0) return [];
-
-      const firstLine = lines[0];
-      const delimiter = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
-
-      const splitCsvLine = (line) => {
-        const result = [];
-        let current = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-              current += '"';
-              i++;
-            } else {
-              inQuotes = !inQuotes;
-            }
-          } else if (ch === delimiter && !inQuotes) {
-            result.push(current.trim());
-            current = '';
-          } else {
-            current += ch;
-          }
+      const lines = csvText.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n').filter(l=>l.trim());
+      if (!lines.length) return [];
+      const delim = (lines[0].match(/;/g)||[]).length > (lines[0].match(/,/g)||[]).length ? ';' : ',';
+      const splitLine = (line) => {
+        const out=[]; let cur=''; let q=false;
+        for (let i=0;i<line.length;i++){
+          const ch=line[i];
+          if (ch==='"') { if(q && line[i+1]==='"'){cur+='"';i++;} else q=!q; }
+          else if (ch===delim && !q) { out.push(cur.trim()); cur=''; }
+          else cur+=ch;
         }
-        result.push(current.trim());
-        return result;
+        out.push(cur.trim()); return out;
       };
-
-      const headers = splitCsvLine(lines[0]).map(h => h.toLowerCase());
-      const hasHeader = headers.some(h => ['item', 'acao', 'ação', 'comando', 'command', 'nome', 'descricao', 'descrição'].includes(h));
-
-      const startIdx = hasHeader ? 1 : 0;
+      const headers = splitLine(lines[0]).map(h=>h.toLowerCase().replace(/^\uFEFF/,''));
+      const hasHeader = headers.some(h=>['item','acao','ação','comando','command','nome','descricao','descrição'].includes(h));
+      const start = hasHeader ? 1 : 0;
       const imported = [];
-
-      for (let i = startIdx; i < lines.length; i++) {
-        const cols = splitCsvLine(lines[i]);
-        if (cols.length === 0 || !cols.some(Boolean)) continue;
-
-        let item = '';
-        let action = 'Definir';
-        let command = '';
-        let description = '';
-
+      for (let i=start;i<lines.length;i++){
+        const cols = splitLine(lines[i]);
+        if (!cols.length || !cols.some(Boolean)) continue;
+        let item='', action='Definir', command='', description='';
         if (hasHeader) {
-          const idxItem = headers.findIndex(h => ['item', 'nome', 'categoria'].includes(h));
-          const idxAction = headers.findIndex(h => ['acao', 'ação', 'tipo'].includes(h));
-          const idxCmd = headers.findIndex(h => ['comando', 'command', 'cmd'].includes(h));
-          const idxDesc = headers.findIndex(h => ['descricao', 'descrição', 'description', 'obs'].includes(h));
-
-          item = idxItem >= 0 ? cols[idxItem] : (cols[0] || 'Comando CSV');
-          action = idxAction >= 0 ? cols[idxAction] : 'Definir';
-          command = idxCmd >= 0 ? cols[idxCmd] : (cols[1] || '');
-          description = idxDesc >= 0 ? cols[idxDesc] : '';
+          const iI = headers.findIndex(h=>['item','nome','categoria'].includes(h));
+          const iA = headers.findIndex(h=>['acao','ação','tipo'].includes(h));
+          const iC = headers.findIndex(h=>['comando','command','cmd'].includes(h));
+          const iD = headers.findIndex(h=>['descricao','descrição','description','obs'].includes(h));
+          item = iI>=0?cols[iI]:(cols[0]||'CSV'); action = iA>=0?cols[iA]:'Definir';
+          command = iC>=0?cols[iC]:(cols[1]||''); description = iD>=0?cols[iD]:'';
         } else {
-          item = cols[0] || 'Comando CSV';
-          action = cols[1] || 'Definir';
-          command = cols[2] || cols[1] || '';
-          description = cols[3] || '';
+          item=cols[0]||'CSV'; action=cols[1]||'Definir'; command=cols[2]||cols[1]||''; description=cols[3]||'';
         }
-
-        const actLow = action.toLowerCase();
-        if (actLow.includes('consult') || actLow.includes('ler')) action = 'Consultar';
-        else if (actLow.includes('aç') || actLow.includes('ac') || actLow.includes('habilit') || actLow.includes('ativ')) action = 'Ação';
-        else action = 'Definir';
-
-        if (command) {
-          imported.push({
-            id: Date.now() + i,
-            item: item || 'Item CSV',
-            action,
-            command,
-            description: description || `Comando importado: ${command}`
-          });
-        }
+        const al = action.toLowerCase();
+        if (al.includes('consult')||al.includes('ler')) action='Consultar';
+        else if (al.includes('aç')||al.includes('ac')||al.includes('habilit')||al.includes('ativ')) action='Ação';
+        else action='Definir';
+        if (command) imported.push({ id: Date.now()+i, item: item||'CSV', action, command, description: description||`Importado: ${command}` });
       }
       return imported;
     }
 
     function exportCommandsToCsv() {
-      const escapeCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
-      const header = ['ITEM', 'ACAO', 'COMANDO', 'DESCRICAO'].join(';');
-      const rows = commands.map(c => [
-        escapeCsv(c.item),
-        escapeCsv(c.action),
-        escapeCsv(c.command),
-        escapeCsv(c.description)
-      ].join(';'));
-
-      const csvContent = '\uFEFF' + [header, ...rows].join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const esc = v => `"${String(v||'').replace(/"/g,'""')}"`;
+      const header = ['ITEM','ACAO','COMANDO','DESCRICAO'].join(';');
+      const rows = commands.map(c => [esc(c.item),esc(c.action),esc(c.command),esc(c.description)].join(';'));
+      const csv = '\uFEFF' + [header,...rows].join('\r\n');
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'comandos_bws_nb2.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Arquivo comandos_bws_nb2.csv exportado!', 'success');
+      const a = document.createElement('a'); a.href=url; a.download='comandos_bws.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('CSV exportado.', 'success');
     }
 
-    btnConnect.addEventListener('click', toggleSerialConnection);
+    btnAddDevice.addEventListener('click', addDevice);
+    btnReconnectAll.addEventListener('click', reconnectAll);
     searchInput.addEventListener('input', renderCommands);
     filterAction.addEventListener('change', renderCommands);
+    broadcastCheckbox.addEventListener('change', () => {
+      if (broadcastCheckbox.checked) showToast('Broadcast ativo: comandos vão para TODOS os dispositivos conectados.', 'info');
+    });
+    hexViewCheckbox.addEventListener('change', renderLogToConsole);
+
+    document.getElementById('btnPauseLog').addEventListener('click', togglePauseLog);
+    document.getElementById('btnResumeFromBanner').addEventListener('click', togglePauseLog);
 
     document.getElementById('btnClearLog').addEventListener('click', () => {
-      serialConsole.innerHTML = '<div class="text-slate-500">[Sistema] Console limpo.</div>';
+      devices.forEach(d => d.log = []);
+      renderLogToConsole();
+      showToast('Logs limpos.', 'info');
     });
 
     document.getElementById('manualSendForm').addEventListener('submit', (e) => {
@@ -829,20 +1559,14 @@
     });
 
     document.getElementById('csvFileInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const parsed = parseCsvText(ev.target.result);
-        if (parsed.length > 0) {
-          commands = parsed;
-          saveCommands();
-          renderCommands();
-          showToast(`${parsed.length} comandos importados de "${file.name}"!`, 'success');
-          appendLog('SYS', `Importados ${parsed.length} comandos do CSV "${file.name}".`);
-        } else {
-          showToast('Nenhum comando válido encontrado no CSV.', 'error');
-        }
+        if (parsed.length) {
+          commands = parsed; saveCommands(); setModel('custom'); renderCommands();
+          showToast(`${parsed.length} comandos importados.`, 'success');
+        } else showToast('Nenhum comando válido.', 'error');
         e.target.value = '';
       };
       reader.readAsText(file, 'UTF-8');
@@ -850,43 +1574,340 @@
 
     document.getElementById('btnExportCsv').addEventListener('click', exportCommandsToCsv);
 
-    document.getElementById('btnResetDefault').addEventListener('click', () => {
-      commands = JSON.parse(JSON.stringify(DEFAULT_COMMANDS));
-      saveCommands();
-      renderCommands();
-      showToast('Tabela padrão BWS NB2 restaurada!', 'success');
+    modelSelect.addEventListener('change', () => {
+      const model = modelSelect.value;
+      if (!model) return;
+
+      if (model === 'nb2') {
+        commands = deepClone(DEFAULT_COMMANDS_NB2);
+        saveCommands();
+        setModel('nb2');
+        renderCommands();
+        showToast('NB2 restaurado (8N2).', 'success');
+      } else if (model === '4g') {
+        commands = deepClone(DEFAULT_COMMANDS_4G);
+        saveCommands();
+        setModel('4g');
+        renderCommands();
+        showToast('BWS 4G restaurado (8N1).', 'success');
+      }else if (model === '2g') {
+        commands = deepClone(DEFAULT_COMMANDS_E3_2G);
+        saveCommands();
+        setModel('2g');
+        renderCommands();
+        showToast('BWS 2G restaurado (8N1).', 'success');
+      }else if (model === 'Long') {
+        commands = deepClone(DEFAULT_COMMANDS_LONG_LIFE);
+        saveCommands();
+        setModel('Long');
+        renderCommands();
+        showToast('BWS Long Life restaurado (8N1).', 'success');
+      }else if (model === 'e3+4g') {
+        commands = deepClone(DEFAULT_COMMANDS_E3_4G);
+        saveCommands();
+        setModel('e3+4g');
+        renderCommands();
+        showToast('BWS E3+4G restaurado (8N1).', 'success');
+      }else if (model === 'Personal') {
+        commands = deepClone(DEFAULT_COMMANDS_PERSONAL);
+        saveCommands();
+        setModel('Personal');
+        renderCommands();
+        showToast('BWS Personal restaurado (8N1).', 'success');
+      }
+      modelSelect.value = '';
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      if (commands.length === 0) { showToast('Já está vazio.', 'info'); return; }
+      if (!confirm(`Apagar TODOS os ${commands.length} comandos?`)) return;
+      commands = []; saveCommands(); setModel('custom'); renderCommands();
+      showToast('Todos apagados.', 'success');
     });
 
     const newCmdForm = document.getElementById('newCmdForm');
-    document.getElementById('btnToggleNewCmd').addEventListener('click', () => {
-      newCmdForm.classList.toggle('hidden');
-    });
-    document.getElementById('btnCancelNewCmd').addEventListener('click', () => {
-      newCmdForm.classList.add('hidden');
-    });
+    document.getElementById('btnToggleNewCmd').addEventListener('click', () => newCmdForm.classList.toggle('hidden'));
+    document.getElementById('btnCancelNewCmd').addEventListener('click', () => newCmdForm.classList.add('hidden'));
     newCmdForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const item = document.getElementById('newItem').value.trim();
       const action = document.getElementById('newAction').value;
       const command = document.getElementById('newCommand').value.trim();
       const description = document.getElementById('newDesc').value.trim();
-
       if (!item || !command) return;
-
       commands.unshift({ id: Date.now(), item, action, command, description });
-      saveCommands();
-      renderCommands();
-      newCmdForm.reset();
-      newCmdForm.classList.add('hidden');
-      showToast(`Comando "${item}" adicionado!`, 'success');
+      saveCommands(); setModel('custom'); renderCommands();
+      newCmdForm.reset(); newCmdForm.classList.add('hidden');
+      showToast(`Comando "${item}" adicionado.`, 'success');
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      if (!('serial' in navigator)) {
-        document.getElementById('serialBanner').classList.remove('hidden');
-      }
+      if (!('serial' in navigator)) document.getElementById('serialBanner').classList.remove('hidden');
+      const saved = (() => { try { return localStorage.getItem(MODEL_KEY); } catch(_) { return null; } })();
+      setModel(saved === '4g' ? '4g' : 'nb2');
       renderCommands();
+      renderDeviceList();
+      renderTabs();
+      renderLogToConsole();
     });
+
+
+
+
+function cleanResponseText(text) {
+  if (!text) return '';
+  const noisePatterns = [
+    /Sleep Reset Timer\s*=\s*\d+\s*wIOState\s*\d+/gi,
+    /Sleep Light\s*=\s*\d+\s*of\s*\d+/gi,
+    /\[\d\]\s*Modem Conectado:\s*\d+\s*Aguardando ACK:\s*\d+/gi,
+    /TLOG_ON:\s*\d+\s*ResCmd:\s*\d+/gi,
+    /\*{5,}\s*---GERAL---[\s\S]*?\*{5,}/gi,
+    /\*{5,}\s*--GPS--[\s\S]*?\*{5,}/gi,
+    /\*{5,}\s*--MODEM--[\s\S]*?\*{5,}/gi,
+    /State machine MDM changed from \d+ to \d+/gi,
+    /MDM CFUN \d+/gi,
+    /URC_NETSTATUE_MASK process!!/gi,
+    /URC_NET_MASK:\+CEREG:\s*\d+/gi,
+    /MDM SIM ERROR - RST MDM/gi,
+    /MDM power on!/gi,
+    /SC_URC_SIM_MASK process!! pin status:\d+/gi,
+    /SIM Removed/gi,
+    /Salva Tabela Tab Write Data LAT\/LONG:[\s\S]*?C:\/geral/gi
+  ];
+  let cleaned = text;
+  noisePatterns.forEach(re => { cleaned = cleaned.replace(re, ' '); });
+  cleaned = cleaned.replace(/\s+/g, ' ').trim();
+  return cleaned;
+}
+
+function extractResponse(buffer, sentCmd) {
+  const cleaned = cleanResponseText(buffer);
+  const cmdUp = (sentCmd || '').toUpperCase();
+
+  // IMEI / RIMEI → IMEI=...
+  if (cmdUp === 'IMEI' || cmdUp === 'RIMEI') {
+    const m = cleaned.match(/IMEI\s*=\s*(\d{10,20})/i);
+    if (m) return `IMEI=${m[1]}`;
+  }
+  // RINS → RINS=...
+  if (cmdUp === 'RINS') {
+    const m = cleaned.match(/RINS\s*=\s*([A-Fa-f0-9]{4,})/i);
+    if (m) return `RINS=${m[1]}`;
+  }
+  // STATUS → BATTERY EXTERNAL:...BATT_INT_V:...
+  if (cmdUp === 'STATUS') {
+    const m = cleaned.match(/BATTERY EXTERNAL:[\s\S]*?BATT_INT_V:[\d.]+V/i);
+    if (m) return m[0];
+  }
+  // CHECK → APN=...ISHB=...
+  if (cmdUp === 'CHECK') {
+    const m = cleaned.match(/APN=[\s\S]*?ISHB=\w+/i);
+    if (m) return m[0];
+  }
+  // LOCA → Lat = ... Long = ...
+  if (cmdUp === 'LOCA') {
+    const m = cleaned.match(/Lat\s*=\s*\d+\s*Long\s*=\s*\d+/i);
+    if (m) return m[0];
+  }
+  // GOOGLE → https://...
+  if (cmdUp === 'GOOGLE') {
+    const m = cleaned.match(/https?:\/\/\S+/i);
+    if (m) return m[0];
+  }
+  // ET / RFW → versão
+  if (cmdUp === 'ET' || cmdUp === 'RFW') {
+    const m = cleaned.match(/(?:ET|RFW)\s*=\s*([^\r\n]+)/i);
+    if (m) return m[1].trim();
+  }
+  // Fallback: retorna o texto limpo (sem ruído)
+  return cleaned;
+}
+
+
+
+
+    function exportQueryResultsCsv(deviceId) {
+  const device = deviceId === 'all'
+    ? null
+    : devices.find(d => d.id === deviceId);
+
+  // Coleta entradas (do dispositivo ativo ou de todos)
+  const entries = [];
+  if (device) {
+    device.log.forEach(e => entries.push({ ...e, deviceLabel: device.label }));
+  } else {
+    devices.forEach(d => d.log.forEach(e => entries.push({ ...e, deviceLabel: d.label })));
+  }
+
+  if (entries.length === 0) {
+    showToast('Log vazio — nada para exportar.', 'info');
+    return;
+  }
+
+  entries.sort((a, b) => a.ts.localeCompare(b.ts));
+
+  // Modelo do dispositivo (para filtrar comandos de consulta)
+  const model = device?.detectedModel || 'nb2';
+  const querySet = new Set((QUERY_COMMANDS[model] || QUERY_COMMANDS.nb2).map(c => c.toUpperCase()));
+
+  // Pareia TX → RX
+  const pairs = [];
+  let currentTx = null;
+  let currentRx = [];
+
+  const flush = () => {
+    if (currentTx) {
+      const cmd = currentTx.text.replace(/\r/g,'').replace(/\n/g,'').trim();
+      const cmdUpper = cmd.toUpperCase();
+
+      // Só inclui se for comando de consulta
+      if (querySet.has(cmdUpper)) {
+        const resp = currentRx.join('').replace(/\r/g,'').replace(/\n/g,' ').trim() || '(sem resposta)';
+        pairs.push({
+          cmd,
+          resp,
+          deviceLabel: currentTx.deviceLabel || ''
+        });
+      }
+    }
+    currentTx = null;
+    currentRx = [];
+  };
+
+  entries.forEach(e => {
+    if (e.direction === 'TX') {
+      flush();
+      currentTx = e;
+    } else if (e.direction === 'RX' && currentTx) {
+      currentRx.push(e.text);
+    }
+  });
+  flush();
+
+  if (pairs.length === 0) {
+    showToast('Nenhum comando de consulta encontrado no log.', 'info');
+    return;
+  }
+
+  // Gera CSV
+  const now = new Date();
+  const stamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const label = device ? (device.label || device.id) : 'todos';
+  const safeLabel = String(label).replace(/[^A-Za-z0-9_-]/g, '_');
+
+  const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const header = ['DISPOSITIVO','COMANDO','RESPOSTA'].join(';');
+  const rows = pairs.map(p => [
+    escapeCsv(p.deviceLabel),
+    escapeCsv(p.cmd),
+    escapeCsv(p.resp)
+  ].join(';'));
+
+  const csvContent = '\uFEFF' + [header, ...rows].join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `config_${safeLabel}_${model}_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`CSV exportado: config_${safeLabel}_${model}_${stamp}.csv`, 'success');
+}
+
+document.getElementById('btnExportConfigCsv').addEventListener('click', () => {
+  const targetId = activeTab === 'all' ? 'all' : activeTab;
+  exportQueryResultsCsv(targetId);
+});
+
+
+
+
+async function exportAllDevicesCsvZip() {
+  if (devices.length === 0) {
+    showToast('Nenhum dispositivo conectado — nada para exportar.', 'error');
+    return;
+  }
+  if (typeof JSZip === 'undefined') {
+    showToast('JSZip não carregado. Verifique a conexão.', 'error');
+    return;
+  }
+
+  const zip = new JSZip();
+  const now = new Date();
+  const stamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  let exported = 0;
+
+  for (const device of devices) {
+    const model = device.detectedModel || 'nb2';
+    const querySet = new Set((QUERY_COMMANDS[model] || QUERY_COMMANDS.nb2).map(c => c.toUpperCase()));
+
+    // Pareia TX → RX do log do dispositivo
+    const pairs = [];
+    let currentTx = null;
+    let currentRx = [];
+
+    const flush = () => {
+      if (currentTx) {
+        const cmd = currentTx.text.replace(/\r/g,'').replace(/\n/g,'').trim();
+        if (querySet.has(cmd.toUpperCase())) {
+          const resp = currentRx.join('')
+            .replace(/\r/g,'').replace(/\n/g,' ').trim() || '(sem resposta)';
+          pairs.push({ cmd, resp });
+        }
+      }
+      currentTx = null;
+      currentRx = [];
+    };
+
+    device.log.forEach(e => {
+      if (e.direction === 'TX') { flush(); currentTx = e; }
+      else if (e.direction === 'RX' && currentTx) { currentRx.push(e.text); }
+    });
+    flush();
+
+    if (pairs.length === 0) continue;
+
+    // CSV do dispositivo
+    const escapeCsv = (v) => {
+      const s = String(v ?? '').replace(/"/g, '""');
+      if (/^\d{10,}$/.test(s)) return `="${s}"`;
+      return `"${s}"`;
+    };
+    const header = ['COMANDO','RESPOSTA'].join(';');
+    const rows = pairs.map(p => [escapeCsv(p.cmd), escapeCsv(p.resp)].join(';'));
+    const csvContent = '\uFEFF' + [header, ...rows].join('\r\n');
+
+    const label = String(device.label || device.id).replace(/[^A-Za-z0-9_-]/g, '_');
+    const filename = `config_${label}_${model}.csv`;
+
+    zip.file(filename, csvContent);
+    exported++;
+  }
+
+  if (exported === 0) {
+    showToast('Nenhum comando de consulta encontrado nos dispositivos.', 'info');
+    return;
+  }
+
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `configs_bws_${stamp}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`ZIP exportado com ${exported} arquivo(s).`, 'success');
+}
+
+
+
+
+document.getElementById('btnExportZip').addEventListener('click', exportAllDevicesCsvZip);
+
   </script>
 </body>
 </html>
